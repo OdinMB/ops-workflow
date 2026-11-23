@@ -2,11 +2,9 @@
 // Nothing here looks outside the item file: the registry, the channels page and HALT are gate.mjs's.
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
+import { ACT_TABLE, ACTS, GITHUB_ACTS, LANES, SUBJECT_ACTS } from './acts.mjs';
 
 export const KINDS = ['outbox', 'question'];
-export const LANES = ['research', 'handoff', 'one-tap'];
-export const ACTS = ['github-issue', 'github-pr', 'github-release', 'email', 'form', 'link', 'none'];
-export const GITHUB_ACTS = ['github-issue', 'github-pr', 'github-release'];
 
 const COMMON_KEYS = ['id', 'kind', 'title', 'created', 'expires', 'blocks', 'effort', 'recommendation', 'state'];
 const KIND_KEYS = {
@@ -26,7 +24,6 @@ const END_STATES = {
 const STAMP_KEYS = ['created', 'expires', 'answered', 'approved'];
 const LEFT_WORDS = ['account', 'login', 'payment'];
 const NEVER_FILL = ['terms', 'consent', 'privacy', 'newsletter', 'marketing', 'password', 'payment', 'card'];
-const SUBJECT_ACTS = ['email', 'github-issue', 'github-pr', 'github-release'];
 const ID_PATTERN = /^\d{4}-\d{2}-\d{2}_[a-z0-9-]+$/;
 const EMAIL_LIKE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
 const OPTION_LINE = /^- \*\*(.+?)\*\*: buys (.+?); costs (.+)$/;
@@ -50,6 +47,11 @@ export function formatStamp(date) {
 
 export function normaliseNewlines(text) {
   return text.replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+}
+
+/** Orders two strings by code unit, the same on every machine (no locale). */
+export function compareText(a, b) {
+  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 /** A comma-separated key value as a list of trimmed, non-empty names. */
@@ -226,7 +228,7 @@ function checkOutboxFormat(item) {
   if (f.link && !usesLink && f.act !== 'none') errors.push('link is set but no {link} marks where it goes');
   if (!f.link && usesLink) errors.push('{link} is used but link is empty');
   if (SUBJECT_ACTS.includes(f.act) && !item.sections.Subject) errors.push(`## Subject is missing; a ${f.act} needs one`);
-  if (f.act && f.act !== 'form' && !item.sections.Text) errors.push('## Text is missing or empty');
+  if (ACT_TABLE[f.act]?.text && !item.sections.Text) errors.push('## Text is missing or empty');
   if (f.act === 'form' && item.form.length === 0) errors.push('## Form is missing; a form needs its fields');
   if (f.act === 'github-pr') {
     for (const name of ['path', 'after', 'entry']) {

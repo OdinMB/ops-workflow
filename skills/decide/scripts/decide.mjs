@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkItem, listOf, readItem } from './lib/item.mjs';
-import { loadProject, normaliseTarget } from './lib/project.mjs';
+import { alsoQueuedFor, lastContactWith, loadProject } from './lib/project.mjs';
 import { gateOutbox } from './lib/gate.mjs';
 import { buildLinks, itemHash } from './lib/links.mjs';
 import { DEFAULT_DUE_HOURS, DEFAULT_QUICK_SECONDS, orderItems } from './lib/order.mjs';
@@ -90,23 +90,6 @@ function list(args, { now }) {
     `quick ${inTier('quick')}`, `rest ${inTier('rest')}`, `expired ${expired.length}`, `failing ${failing.length}`,
   ].join(' · '));
   return { code: 0, out: lines.join('\n') };
-}
-
-function lastContactWith(project, target) {
-  const normal = normaliseTarget(target);
-  let best = null;
-  for (const row of project.ledger) {
-    if (normaliseTarget(row.target) !== normal) continue;
-    if (!best || row.date > best.date) best = row;
-  }
-  return best;
-}
-
-function alsoQueuedFor(project, item) {
-  const normal = normaliseTarget(item.fields.target);
-  return project.openItems()
-    .filter((other) => other.stem !== item.stem && other.fields.kind === 'outbox' && normaliseTarget(other.fields.target) === normal)
-    .map((other) => other.fields.id || other.stem);
 }
 
 /** Reads, checks and builds one item for a card or an act. */

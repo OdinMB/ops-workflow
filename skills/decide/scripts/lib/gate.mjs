@@ -1,14 +1,9 @@
 // Decides whether an outbox item may go out as written: its registry row, the project's channels
 // page, the lane and the act, the disclosure line, Own repos, expiry and addresses.
-import { LANES, parseStamp, listOf } from './item.mjs';
+import { ACTS_BY_LANE, LANES, OWN_REPO_ACTS, itemRepo } from './acts.mjs';
+import { parseStamp, listOf } from './item.mjs';
 
 export const STALE_DAYS = 183;
-const ACTS_BY_LANE = {
-  'one-tap': ['github-issue', 'github-pr'],
-  handoff: ['email', 'form', 'link', 'github-release'],
-  research: ['none'],
-};
-const OWN_REPO_ACTS = ['github-issue', 'github-release'];
 
 function laneRank(lane) {
   return LANES.indexOf(lane);
@@ -66,9 +61,14 @@ export function gateOutbox(item, project, { now, addresses }) {
   } else if (LANES.includes(f.lane) && !ACTS_BY_LANE[f.lane].includes(f.act)) {
     errors.push(`act ${f.act} is not allowed in the ${f.lane} lane, which allows only ${ACTS_BY_LANE[f.lane].join(', ')}`);
   }
-  if (OWN_REPO_ACTS.includes(f.act)) {
+  // A template that writes into {repo} opens a page in that repository, so, like an own-repo act,
+  // it may only point at one of the user's own repositories, whatever the act.
+  const writesIntoRepo = Boolean(row?.prefill.includes('{repo}'));
+  if (OWN_REPO_ACTS.includes(f.act) || writesIntoRepo) {
+    const repo = itemRepo(f);
     const own = listOf(project.channels?.keys['Own repos']).map((r) => r.toLowerCase());
-    if (!own.includes((f.target ?? '').toLowerCase())) errors.push(`target ${f.target} is not under Own repos: on the channels page`);
+    if (!repo) errors.push(`${f.channel} opens a page in a repository, so the target must be https://github.com/<owner>/<name>, not ${f.target}`);
+    else if (!own.includes(repo.toLowerCase())) errors.push(`target ${repo} is not under Own repos: on the channels page`);
   }
   const expires = parseStamp(f.expires);
   if (expires && now >= expires) errors.push(`the item expired on ${f.expires}`);

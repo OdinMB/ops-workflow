@@ -2,7 +2,8 @@
 // project's channels page, its ledger, HALT, and the other items in its to-decide folder.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { ACTS, LANES, normaliseNewlines, parseItem, listOf } from './item.mjs';
+import { ACTS, LANES } from './acts.mjs';
+import { normaliseNewlines, parseItem, listOf } from './item.mjs';
 
 const REGISTRY_COLUMNS = ['channel', 'verdict', 'ceiling', 'acts', 'prefill', 'tracking', 'disclosure', 'source', 'checked'];
 const DISCLOSURE_COLUMNS = ['disclosure', 'line'];
@@ -128,6 +129,25 @@ export function normaliseTarget(target) {
   const m = /^(https?:\/\/)([^/?#]+)(.*)$/i.exec(value);
   const normal = m ? `${m[1].toLowerCase()}${m[2].toLowerCase()}${m[3]}` : value.toLowerCase();
   return normal.endsWith('/') ? normal.slice(0, -1) : normal;
+}
+
+/** The newest ledger row for the same target, or null. */
+export function lastContactWith(project, target) {
+  const normal = normaliseTarget(target);
+  let best = null;
+  for (const row of project.ledger) {
+    if (normaliseTarget(row.target) !== normal) continue;
+    if (!best || row.date > best.date) best = row;
+  }
+  return best;
+}
+
+/** The ids of the other open outbox items for the same target. */
+export function alsoQueuedFor(project, item) {
+  const normal = normaliseTarget(item.fields.target);
+  return project.openItems()
+    .filter((other) => other.stem !== item.stem && other.fields.kind === 'outbox' && normaliseTarget(other.fields.target) === normal)
+    .map((other) => other.fields.id || other.stem);
 }
 
 function readIfExists(path) {

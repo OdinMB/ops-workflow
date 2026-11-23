@@ -1,4 +1,4 @@
-// Tests for decide.mjs. Run with `node --test skills/decide/scripts/` from the plugin's root.
+// Tests for decide.mjs. Run with `node --test "skills/decide/scripts/*.test.mjs"` from the plugin's root.
 import { test, describe, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import {
   main, readItem, checkItem, orderItems, outgoingHash, buildLinks, applyListEntry,
 } from './decide.mjs';
-import { parseRegistry } from './lib/project.mjs';
+import { parseRegistry, parseTables } from './lib/project.mjs';
+import { ACTS_BY_LANE } from './lib/acts.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const registryPath = join(here, 'fixtures', 'registry.md');
@@ -608,6 +609,37 @@ describe('lane gate', () => {
     const release = refusal(outbox(ID, { channel: 'github-own-release', act: 'github-release', target: 'someone/else' }));
     assert.match(release, /Own repos/);
   });
+
+  test('a link on a channel whose template writes into {repo} takes the repository from its target, own repos only', () => {
+    const page = channelsPage({ rows: PAGE_ROWS.map(([c, l]) => [c, c === 'github-own-issue' ? 'handoff' : l]) });
+    const link = (target) => {
+      const { path } = only(ID, outbox(ID, { channel: 'github-own-issue', act: 'link', target }, { Text: 'Track it: {link}' }),
+        { channels: page });
+      return run(['card', path]);
+    };
+    const own = link('https://github.com/Me/Other');
+    assert.equal(own.code, 0, own.out);
+    assert.match(own.out, /^Open this page: https:\/\/github\.com\/Me\/Other\/issues\/new\?title=/m);
+    assert.doesNotMatch(own.out, /github\.com\/\/issues/);
+    const theirs = link('https://github.com/someone/else/issues');
+    assert.equal(theirs.code, 1);
+    assert.match(theirs.out, /someone\/else is not under Own repos/);
+    const elsewhere = link('https://example.org/issues');
+    assert.equal(elsewhere.code, 1);
+    assert.match(elsewhere.out, /https:\/\/github\.com\/<owner>\/<name>/);
+  });
+});
+
+describe('act table', () => {
+  test('the registry\'s lane table lists the same acts per lane as the script', () => {
+    const text = readFileSync(join(here, '..', 'references', 'registry.md'), 'utf8');
+    const table = parseTables(text).find((t) => t.header.join('|') === 'lane|meaning|acts allowed');
+    const documented = Object.fromEntries(table.rows.map(({ cells: [lane, , acts] }) => [
+      lane.replace(/`/g, ''), [...acts.matchAll(/`([^`]+)`/g)].map((m) => m[1]).sort(),
+    ]));
+    const coded = Object.fromEntries(Object.entries(ACTS_BY_LANE).map(([lane, acts]) => [lane, [...acts].sort()]));
+    assert.deepEqual(documented, coded);
+  });
 });
 
 describe('registry parsing', () => {
@@ -813,6 +845,8 @@ describe('email', () => {
     assert.doesNotMatch(mailtoOf(r.out), /body=/);
     assert.match(mailtoOf(r.out), /cc=desk@news\.example\.org/);
     assert.match(r.out, /^Copy by hand: text$/m);
+    assert.match(r.out, /^If you approve: A Gmail window opens with the address and subject filled in; you paste in the text and press send\.$/m);
+    assert.doesNotMatch(r.out, /everything filled in/);
   });
 
   test('without --to card only checks; with an address on another act it refuses', () => {

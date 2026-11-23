@@ -1,10 +1,10 @@
 // Builds what an outbox item sends: the tracked link, the act URL from the registry's template, the
 // Gmail and mailto links for an email, the fields left to copy by hand, and the hash over all of it.
 import { createHash } from 'node:crypto';
-import { GITHUB_ACTS, LINK_PLACEHOLDER, listOf, normaliseNewlines } from './item.mjs';
+import { ONE_TAP_ACTS, itemRepo } from './acts.mjs';
+import { LINK_PLACEHOLDER, compareText, listOf, normaliseNewlines } from './item.mjs';
 
 export const URL_LIMIT = 1800;
-const ONE_TAP_ACTS = ['github-issue', 'github-pr'];
 
 /** The project link as it goes out: utm_source=<id> beside any existing query, before any fragment. */
 export function trackedLink(link, id) {
@@ -66,7 +66,7 @@ export function buildLinks(item, row, { to = '', cc = '', bcc = '', gmailAccount
     link: encodeURIComponent(link),
     subject: research ? '' : encodeURIComponent(subject),
     text: research ? '' : encodeURIComponent(text),
-    repo: GITHUB_ACTS.includes(f.act) ? f.target : '',
+    repo: itemRepo(f),
   };
   const template = row.prefill === 'copy fields' ? null : row.prefill;
   const actUrl = template ? template.replace(/\{(link|subject|text|repo)\}/g, (_, name) => values[name]) : null;
@@ -85,7 +85,7 @@ export function buildLinks(item, row, { to = '', cc = '', bcc = '', gmailAccount
  */
 export function outgoingHash({ channel, act, target, to = '', cc = '', bcc = '', subject = '', text = '', form = [], link = '' }) {
   const fields = [...form].map(({ name, value }) => [`form:${name}`, value])
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    .sort(([a], [b]) => compareText(a, b));
   const blocks = [['channel', channel], ['act', act], ['target', target], ['to', to], ['cc', cc], ['bcc', bcc],
     ['subject', subject], ['text', text], ...fields, ['link', link]];
   const canonical = blocks.map(([name, value]) => {

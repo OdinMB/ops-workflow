@@ -1,7 +1,8 @@
 // Turns an approved outbox item into its payload files and records the approval on the item.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { formValue, formatStamp } from './item.mjs';
+import { GITHUB_ACTS } from './acts.mjs';
+import { formatStamp } from './item.mjs';
 
 /** Inserts `entry` below the one line equal to `after` (a trailing CR ignored), keeping the file's line ending. */
 export function applyListEntry(base, after, entry) {
@@ -35,9 +36,10 @@ export function buildAct(item, built, { baseFile } = {}) {
   } else if (built.actUrl) {
     files['url.txt'] = built.actUrl;
   }
-  if (['github-issue', 'github-pr', 'github-release'].includes(f.act)) files['repo.txt'] = f.target;
+  if (GITHUB_ACTS.includes(f.act)) files['repo.txt'] = f.target;
   if (f.act === 'github-pr') {
-    const value = (name) => built.form.find((x) => x.name.toLowerCase() === name)?.value ?? formValue(item, name);
+    // Only the built (hashed) values: built.form holds every field of the item, {link} filled in.
+    const value = (name) => built.form.find((x) => x.name.toLowerCase() === name)?.value;
     files['content.txt'] = applyListEntry(readFileSync(baseFile, 'utf8'), value('after'), value('entry'));
     files['path.txt'] = value('path');
   }

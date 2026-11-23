@@ -10,13 +10,13 @@ Which outgoing channels an outbox item may use, how far each may go, and what no
 | `handoff` | the exact text plus a link or a filled browser tab; the user sends, posts, publishes or submits | `email`, `form`, `link`, `github-release` |
 | `one-tap` | run by the walk on the user's card approval, through the session's GitHub access | `github-issue` (own repositories only), `github-pr` (a curated-list entry) |
 
-Any other lane value is refused. Autonomous posting has no lane: it gets one only under a decision of its own.
+Any other lane value is refused. Autonomous posting has no lane: it gets one only under a decision of its own. The script keeps the same table, with what each act needs, in `scripts/lib/acts.mjs`; a test holds the two together.
 
 **Acts:** `github-issue` (an issue in a repository under the channels page's `Own repos:`), `github-pr` (one entry added to a curated list, from the user's fork), `github-release` (a prefilled release page in an own repository; a release or tag is never an agent's act), `email` (a Gmail compose link and a `mailto:` link, the user presses send), `form` (filled in a browser tab and left unsubmitted), `link` (a page to post from, prefilled where the platform allows), `none` (research only).
 
 ## Channels
 
-Columns: `channel` (the id items and channels pages use) · `verdict` (what the platform or the law allows) · `ceiling` (the highest lane) · `acts` (comma-separated) · `prefill` (a URL template whose placeholders are `{link}`, `{subject}`, `{text}` and `{repo}`, or `copy fields`) · `tracking` (`yes` where a `utm_source` on the link is welcome) · `disclosure` (`involvement`, `ai` or `none`, below) · `source` · `checked` (the date the verdict was read). A row checked more than 183 days ago caps its channel at `research` until someone reads its source again and updates the date.
+Columns: `channel` (the id items and channels pages use) · `verdict` (what the platform or the law allows) · `ceiling` (the highest lane) · `acts` (comma-separated) · `prefill` (a URL template whose placeholders are `{link}`, `{subject}`, `{text}` and `{repo}`, or `copy fields`; `{repo}` is the target of a GitHub act, or the `<owner>/<name>` of a `https://github.com/<owner>/<name>` target for any other act, and a row whose template takes `{repo}` writes into that repository, so every item on it must target one under `Own repos:`) · `tracking` (`yes` where a `utm_source` on the link is welcome) · `disclosure` (`involvement`, `ai` or `none`, below) · `source` · `checked` (the date the verdict was read). A row checked more than 183 days ago caps its channel at `research` until someone reads its source again and updates the date.
 
 | channel | verdict | ceiling | acts | prefill | tracking | disclosure | source | checked |
 |---|---|---|---|---|---|---|---|---|

@@ -1,19 +1,6 @@
 // Writes the card the owner decides on, in plain words, the same way for every item of a kind.
+import { ACT_TABLE, ONE_TAP_ACTS } from './acts.mjs';
 import { listOf, optionsOf, parseStamp, recommendedOption } from './item.mjs';
-
-const IF_YOU_APPROVE = {
-  email: 'A Gmail window opens with everything filled in; you press send.',
-  form: 'A browser tab opens with the form filled in; you check it and press submit.',
-  link: 'A page opens with the post filled in; you press post.',
-  'github-issue': 'I open the issue in {repo} for you.',
-  'github-pr': 'I open the pull request in {repo} for you.',
-  'github-release': 'A GitHub page opens with the release filled in; you publish it.',
-  none: 'Nothing is sent: you get the facts and a checklist, and the words are yours.',
-};
-const IF_YOU_APPROVE_BY_HAND = {
-  link: 'A page opens; you paste in what is marked to copy, and press post.',
-  'github-release': 'A GitHub page opens; you paste in what is marked to copy, and publish it.',
-};
 
 function stampWords(value) {
   const date = parseStamp(value);
@@ -69,8 +56,9 @@ export function renderCard(item, view) {
 
 export function renderOutboxCard(item, { built, hash, addresses, lastContact, alsoQueued }) {
   const f = item.fields;
-  const byHand = built.copyFields.length > 0 && IF_YOU_APPROVE_BY_HAND[f.act];
-  const sentence = (byHand || IF_YOU_APPROVE[f.act]).replace('{repo}', f.target);
+  const act = ACT_TABLE[f.act];
+  const byHand = built.copyFields.length > 0 && act.byHand;
+  const sentence = (byHand || act.approve).replace('{repo}', f.target);
   const lines = [...head(item), '', `If you approve: ${sentence}`, `Goes to: ${f.target}`];
   if (addresses.to) lines.push(`To: ${addresses.to}`);
   if (addresses.cc) lines.push(`Cc: ${addresses.cc}`);
@@ -80,7 +68,7 @@ export function renderOutboxCard(item, { built, hash, addresses, lastContact, al
   if (built.form.length) lines.push('Form:', ...built.form.map(({ name, value }) => `${name}: ${value}`));
   if (built.gmail) lines.push(`Gmail: ${built.gmail}`, `Mail app: ${built.mailto}`);
   if (built.actUrl) {
-    const label = ['github-issue', 'github-pr'].includes(f.act) ? 'If GitHub cannot be reached from here:' : 'Open this page:';
+    const label = ONE_TAP_ACTS.includes(f.act) ? 'If GitHub cannot be reached from here:' : 'Open this page:';
     lines.push(`${label} ${built.actUrl}`);
   }
   if (built.copyFields.length) lines.push(`Copy by hand: ${built.copyFields.join(', ')}`);

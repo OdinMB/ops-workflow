@@ -34,15 +34,17 @@ Gmail account: 0
 ```
 
 - `channel` is a registry channel id; `lane` is the lane it may use, at or below the registry's ceiling (the lower of the two wins); `notes` is free text.
-- `Own repos:` lists the repositories issues and releases may target. `Numbers repo:` is the repository whose GitHub traffic the walk snapshots. `Voice file:` is the writing-voice file drafts follow. `Audience:` points at the charter or the personas. `Gmail account:` is the account's index in Gmail's URL (`/mail/u/<n>/`), 0 when empty.
+- `Own repos:` lists the repositories issues and releases may target, and any item on a channel whose template writes into `{repo}` (`registry.md`). `Numbers repo:` is the repository whose GitHub traffic the walk snapshots. `Voice file:` is the writing-voice file drafts follow. `Audience:` points at the charter or the personas. `Gmail account:` is the account's index in Gmail's URL (`/mail/u/<n>/`), 0 when empty.
 
-**First use.** Seed the table with the registry channels that fit the project's goals (`charter.md`, else `MEMORY.md`) and audience, each at its registry ceiling. Take `Owner:` and `Sign-off:` from what the repo says about its owner (`CLAUDE.md`, `MEMORY.md`, `charter.md`, the README), never from git's user, which on a cloud machine is not the user. `Gmail account: 0`; the other key lines from the repo, or empty. Create an empty `ledger.md` (the header row below and an empty `## Notes`) and an empty `numbers.md`. Your summary tells the user once to look the channels page over.
+**First use.** Seed the table with the registry channels that fit the project's goals (`charter.md`, else `MEMORY.md`) and audience, each at its registry ceiling. Take `Owner:` and `Sign-off:` from what the repo says about its owner (`CLAUDE.md`, `MEMORY.md`, `charter.md`, the README), never from git's user, which on a cloud machine is not the user. `Gmail account: 0`; the other key lines from the repo, or empty. Create an empty `ledger.md` (an empty `Last walk:` line, the header row below and an empty `## Notes`) and an empty `numbers.md`. Your summary tells the user once to look the channels page over.
 
 ## The ledger, `ledger.md`
 
-Contacts, outcomes and waiting-fors in one table, newest first, one row per decided outbox item (none for `withdrawn`), updated in place:
+Contacts, outcomes and waiting-fors in one table, newest first, one row per decided outbox item (none for `withdrawn`), updated in place, below a `Last walk:` line that every walk sets to its date at its close:
 
 ```markdown
+Last walk: 2026-11-23
+
 | date | target | channel | act | utm_source | state | outcome | chase date | public link | item |
 |---|---|---|---|---|---|---|---|---|---|
 | 2026-11-23 | example-org/awesome-rss-feeds | github-curated-list | github-pr | 2026-11-23_awesome-rss-feeds | executed | WAITING (reply from example-org/awesome-rss-feeds, since 2026-11-23) | 2026-11-30 | https://github.com/example-org/awesome-rss-feeds/pull/12 | 2026-11-23_awesome-rss-feeds |
@@ -58,6 +60,7 @@ Contacts, outcomes and waiting-fors in one table, newest first, one row per deci
 - **Transitions:** Approve → `executed` (one-tap) or `handed-over`; a one-tap act with `reply-expected: yes` gets the marker and chase date at once. "Posted" (or a pasted link, which goes in `public link`) → `posted`, plus the marker and chase date where a reply is expected; "Skipped" → `not-done`; Drop → `dropped`; an item past `expires` → `expired`.
 - **Dedup** counts every row but `expired` and `not-done`: a target held there, or by another open item, is not proposed again.
 - **`## Notes`** keeps the one-line notes of a legitimate version done in place of what an instruction asked for; the walk's first card shows those added since the last walk.
+- **`Last walk:`** is what "since the last walk" measures from, for outbox items (their `created`) and for `## Notes`; empty means no walk yet, so everything counts as new.
 
 ## Numbers, `numbers.md`
 

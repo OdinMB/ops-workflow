@@ -1,13 +1,9 @@
 // Puts the open items in the order the owner walks them: due, blocking, quick, then the rest.
-import { parseStamp } from './item.mjs';
+import { compareText, parseStamp } from './item.mjs';
 
 export const TIERS = ['due', 'blocking', 'quick', 'rest'];
 export const DEFAULT_DUE_HOURS = 48;
 export const DEFAULT_QUICK_SECONDS = 30;
-
-function compareText(a, b) {
-  return a < b ? -1 : a > b ? 1 : 0;
-}
 
 /** The tier of one item, and whether it is an overdue question or an outbox item past its expiry. */
 export function tierOf(item, { now, dueHours = DEFAULT_DUE_HOURS, quickSeconds = DEFAULT_QUICK_SECONDS }) {
