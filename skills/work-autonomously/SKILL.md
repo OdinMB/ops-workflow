@@ -15,7 +15,7 @@ Rules for commands and skills that run without user input (e.g., `/ops:get-to-wo
 4. **Commit with explicit pathspecs.** Name the paths you changed on the commit itself: `git add -- <path> <path> …` (needed for new files, which a commit pathspec alone does not pick up), then `git commit -m "<message>" -- <path> <path> …`. Never `git add -A`, `git add .` or `git commit -a`, and never a bare `git commit` after staging: a plain commit takes the whole index, so it can sweep a parallel agent's or the user's half-finished work into your commit. Work out the paths from the agent's summary and `git status`.
 5. **When uncertain, make a sensible choice and move on.** Record your reasoning and alternatives in the follow-up file so the user can review. Only skip when the wrong choice could have truly bad consequences (data loss, security, breaking external contracts). Getting work done with transparent doubts beats a slightly lower chance of mistakes.
 6. **No real-world actions** (the list below).
-7. **Goals and autopilot's files are the user's.** Never change `charter.md`: a goal, audience or non-goal that looks wrong goes under **User Input Needed**. Where the repo's CLAUDE.md has an `## Autopilot` section, never edit, move or delete `state/autopilot.md` or `references/autopilot-policy.md` either: they are autopilot's alone. Every other file is shared, and a run works in it by the usual rules.
+7. **Goals and autopilot's files are the user's.** Never change `charter.md`: a goal, audience or non-goal that looks wrong becomes a question item in the project's to-decide queue (`ops:decide`), listed under **User Input Needed** only as `decide <id>`. Where the repo's CLAUDE.md has an `## Autopilot` section, never edit, move or delete `state/autopilot.md` or `references/autopilot-policy.md` either: they are autopilot's alone. Every other file is shared, and a run works in it by the usual rules.
 
 ### Real-world actions an unattended run never takes
 
@@ -30,7 +30,7 @@ This is the one full list; agents and commands point here. Never:
 
 You can: research (web search, read public pages), write files, create plans, analyze data, produce drafts and artifacts the user can later use for world-affecting actions, maintain the repo's knowledge system, and put outgoing steps and questions only the user can answer in the project's to-decide queue (`ops:decide`).
 
-**The one exception, in a session the user is chatting in.** Inside `ops:decide`'s walk, the user's answer to an outbox card that showed one item's exact text and field values authorises that content, once. Only content whose SHA-256 matches the hash the card showed is executed or filled in, and only where the channel registry's row and the project's channels page allow the act. An email is only ever a link the user opens and sends; a website form is filled and left for the user to submit. A release or tag stays a prefilled page the user publishes. Unattended runs and subagents act on nothing, and a question's answer is not an act. Every other file that mentions this points here.
+**The one exception** is the user's Approve on an outbox card in `ops:decide`'s walk, in a session they are chatting in, stated in full in `ops:decide` ("Each kind keeps its own authorisation"). Unattended runs and subagents act on nothing.
 
 ### Deletions an unattended run may make
 

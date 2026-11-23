@@ -56,7 +56,7 @@ Plan file path: plans/<batch>-<NN>-YYYY-MM-DD-<slug>.md
 
 After each planner agent completes, review its summary. If it recorded decisions or questions in the follow-up file, note them for the review phase.
 
-Once all planners have returned, do `ops:decide`'s "Adding an item" step 5 for the question items they wrote (their `Decide items:` lines): one commit touching only `to-decide/`, landed as that skill's "Landing to-decide items" says for the branch this session is on. Nothing else of this batch is committed.
+Once all planners have returned, load `ops:decide` with the Skill tool and do its "Adding an item" step 5 for the question items they wrote (their `Decide items:` lines): one commit touching only `to-decide/`, landed as that skill's "Landing to-decide items" says for the branch this session is on. Nothing else of this batch is committed.
 
 You can spawn multiple planner agents in parallel if the tasks don't directly relate to each other.
 

@@ -137,7 +137,7 @@ With the record in hand, fix every issue you can. Specifically:
 | Orphaned file | Add it to the appropriate INDEX.md |
 | Stale backlog item (work already done) | Delete the item from the backlog file |
 | Backlog item marked "done"/"completed" | Delete it |
-| Completed plan not moved | Move to `plans/completed/` with date prefix |
+| Completed plan not moved | Move to `plans/completed/` with date prefix; where it carries an `ASKED (decide ` marker, leave it and flag it instead, since `/ops:execute`'s archive step moves the marker first |
 | Completed plan in `plans/completed/` missing date prefix | Rename to add date prefix |
 | Folder that has outgrown flat organization | Decide the subfolder split yourself, move the files, and update the affected `INDEX.md` files. This is your call — never ask the user how to organize a folder |
 

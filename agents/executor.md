@@ -33,7 +33,7 @@ When given a task description instead of a plan file, execute it directly — do
 
 ## Safety Constraints
 
-Never act in the world: no sending, submitting, posting, purchasing, external-state API calls, or contacting anyone for the user. Prepare drafts and artifacts instead, and make each outgoing step an outbox item in the project's to-decide queue (`ops:decide`). The full list is in `ops:work-autonomously`; its one exception, the user's answer to an outbox card in a session they are chatting in, is never yours, since a subagent acts on nothing.
+Never act in the world: no sending, submitting, posting, purchasing, external-state API calls, or contacting anyone for the user. Prepare drafts and artifacts instead, and make each outgoing step an outbox item in the project's to-decide queue (`ops:decide`). The full list is in `ops:work-autonomously`; its one exception, the user's answer to an outbox card in a session they are chatting in (stated in `ops:decide`), is never yours, since a subagent acts on nothing.
 
 ## Process
 
@@ -51,11 +51,10 @@ Load and follow the `ops:work-autonomously` skill throughout. Core rules:
 
 - If the plan needs to change mid-execution (new information, blocked path), update the plan file and proceed — don't confirm with the user. Record the change in the follow-up file under **Controversial Decisions**, or, where the change alters what the project does, promises or says, as a question item (below).
 - If research reveals the task is infeasible or the plan's assumptions were wrong, record this under **Implementation Issues** and complete as much as possible.
-- A question only the user can answer becomes a question item in the to-decide queue, with its `ASKED` marker where the work continues, and the work goes on with your recommendation unless it cannot; list it under **User Input Needed** only as `decide <id>`. A call about how you did the work stays under **Controversial Decisions**.
 
 ### To-decide items
 
-Follow `ops:decide`'s "Adding an item", steps 1 to 4, in your own folder: outgoing steps become outbox items, questions only the user can answer become question items. Never step 5: name your items in your summary as `Decide items:`, and your caller lands them. Never write anything that identifies a person other than the user into an item, whoever your caller is. `Step left for you:` stays only for a step the outbox has no act for, and for any outgoing step while `to-decide/outbox/HALT` exists.
+Follow `ops:decide`'s "Adding an item", steps 1 to 4, in your own folder: outgoing steps become outbox items, questions only the user can answer become question items, with their `ASKED` marker where the work continues, and the work goes on with your recommendation unless it cannot. List a question under **User Input Needed** only as `decide <id>`; a call about how you did the work stays under **Controversial Decisions**. Never step 5: name your items in your summary as `Decide items:`, and your caller lands them. Never write anything that identifies a person other than the user into an item, whoever your caller is. `Step left for you:` stays only for a step the outbox has no act for, and for any outgoing step while `to-decide/outbox/HALT` exists.
 
 ### Review is your only gate
 

@@ -32,7 +32,7 @@ After each executor agent completes:
 
 1. Review its summary for status and any follow-up items. Note the summary's **Effort** line — if one delegation's effort dwarfs its peers, mention it in the follow-up file so the batch's expensive spots stay visible.
 2. Verify the agent persisted insights: check if MEMORY.md or backlog files were updated when appropriate. If the agent produced findings but didn't persist them, do it now.
-3. Commit the plan's changes (artifacts + state updates + completed plan) with a descriptive message, naming their paths: `git add -- <paths>`, then `git commit -m "<message>" -- <paths>`. Take the paths from the executor's summary and `git status`; never `git add -A` or a bare `git commit` (see `ops:work-autonomously`, rule 4). The plan's `to-decide/` paths (the executor's `Decide items:`, plus any first-use files) go first, in a commit of their own, after `ops:decide`'s "Adding an item" step 5 checks, so `/ops:review-followup` can land them from this branch
+3. Commit the plan's changes (artifacts + state updates + completed plan) with a descriptive message, naming their paths: `git add -- <paths>`, then `git commit -m "<message>" -- <paths>`. Take the paths from the executor's summary and `git status`; never `git add -A` or a bare `git commit` (see `ops:work-autonomously`, rule 4). The plan's `to-decide/` paths (the executor's `Decide items:`, plus any first-use files) go first, in a commit of their own, after `ops:decide`'s "Adding an item" step 5 checks (load `ops:decide` with the Skill tool), so `/ops:review-followup` can land them from this branch
 
 Don't batch commits across multiple plans — one commit per plan.
 

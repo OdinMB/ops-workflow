@@ -106,6 +106,8 @@ ai-tutoring-ops/
 
 Every folder has an `INDEX.md` that provides a complete overview at its level of abstraction, with links to sub-files for deeper detail. `charter.md` is the one place the project's goals live, and every finder and ranking measures work against it.
 
+Ops also works alongside Odin's autopilot, a private product-manager skill. Where a repo's `CLAUDE.md` has an `## Autopilot` section, autopilot works in this same layout and runs the project's unattended work, so `/ops:get-to-work` steps aside there. Ops sends product and code ideas to `backlog/ideas.md` for autopilot to route, files user feedback only anonymised, in `references/users/feedback.md`, and leaves autopilot's two files of its own, `state/autopilot.md` and `references/autopilot-policy.md`, alone.
+
 ## Decide
 
 ```
@@ -115,8 +117,6 @@ Every folder has an `INDEX.md` that provides a complete overview at its level of
 Walks what waits for your decision in this project, most urgent first: outgoing steps (an email, a form, a post, a directory submission, a pull request to a curated list, an answer in a thread) and the questions agents could not settle for you. Any ops command adds to it as part of its work, into `to-decide/`, instead of leaving you a file to copy-paste or a question buried in a follow-up file.
 
 Nothing goes out until you approve its card. Approving sends nothing by itself: an email opens filled in Gmail and you press send, a form opens filled in a browser tab and you submit it, and only a pull request to a curated list or an issue in your own repository is opened for you. Each card shows the exact text and a hash of it, and only that text goes out. An answer to a question is written on the question and picked up by the next run that works on the matter. The first outgoing step creates the project's channels page (`to-decide/outbox/channels.md`), which says which channels the project uses and how far each may go, within a dated registry of what each platform and the law allow. Filling forms needs the playwright plugin; without it you get links or fields to copy.
-
-Ops also works alongside Odin's autopilot, a private product-manager skill. Where a repo's `CLAUDE.md` has an `## Autopilot` section, autopilot works in this same layout and runs the project's unattended work, so `/ops:get-to-work` steps aside there. Ops sends product and code ideas to `backlog/ideas.md` for autopilot to route, files user feedback only anonymised, in `references/users/feedback.md`, and leaves autopilot's two files of its own, `state/autopilot.md` and `references/autopilot-policy.md`, alone.
 
 ## Installation
 

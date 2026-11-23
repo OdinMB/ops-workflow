@@ -19,7 +19,7 @@ Each ops repo keeps one queue of what waits for the user's decision, in `to-deci
 
 The walk only shows cards and collects answers. What an answer then does is the kind's own rule:
 
-- **Outbox:** the user's Approve, in a session they are chatting in, runs that item's exact content once: only content whose SHA-256 matches the hash the card showed, and only where the registry row and the channels page allow the act. An email is only ever a link they open and send; a website form is only ever filled, never submitted. Unattended runs and subagents act on nothing. This is the one exception to `ops:work-autonomously`'s list of real-world actions, stated there.
+- **Outbox:** the user's Approve, in a session they are chatting in, runs that item's exact content once: only content whose SHA-256 matches the hash the card showed, and only where the registry row and the channels page allow the act. An email is only ever a link they open and send; a website form is only ever filled, never submitted; a release or tag stays a prefilled page the user publishes. Unattended runs and subagents act on nothing. This is the one exception to `ops:work-autonomously`'s list of real-world actions, and the one place it is stated; every other file that mentions it points here.
 - **Question:** nothing executes. The answer is written on the item; the next run that continues the work applies it under its own rules.
 - **Never, for any kind:** an answer lands code, pushes anything but `to-decide/`, opens or merges a pull request other than an approved outbox curated-list pull request, or stands in for a typed yes another workflow asks for. A later kind joins only under a decision of its own that states its authorisation.
 
