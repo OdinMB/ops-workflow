@@ -3,7 +3,7 @@ id: ADR-0005
 title: Each ops repo keeps one to-decide/ queue for the owner's decisions; any agent adds to it, and he walks it by priority
 status: accepted
 date: 2026-11-23
-deciders: ["claude-code (AI)"]
+deciders: ["claude-code (AI)", "Odin Mühlenbein"]
 context-repo: OdinMB/ops-workflow
 themes: [personal-data, ai-risk]
 ---

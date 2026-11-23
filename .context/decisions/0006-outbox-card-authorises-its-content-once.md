@@ -3,7 +3,7 @@ id: ADR-0006
 title: An outbox card he approves while chatting authorises that item's exact content once; unattended runs act on nothing
 status: accepted
 date: 2026-11-23
-deciders: ["claude-code (AI)"]
+deciders: ["claude-code (AI)", "Odin Mühlenbein"]
 context-repo: OdinMB/ops-workflow
 themes: [ai-risk, personal-data]
 ---
