@@ -12,7 +12,7 @@ Execute the plan at: $ARGUMENTS
 
 ### 1. Read the plan
 
-Read the plan file. Understand the objective, steps, and success criteria.
+Read the plan file. Understand the objective, steps, and success criteria. Where the plan or a file the work reads carries an `ASKED (decide <id>` marker, resolve it as `ops:decide`'s `references/format.md` says ("The ASKED marker"): apply an answer as part of the work and remove the marker; go on with the recommendation, or wait, while it is open.
 
 ### 2. Execute
 
@@ -24,6 +24,7 @@ Carry out the plan:
    - Research findings → `references/<topic>/`
    - Work products and deliverables → `artifacts/` (or as specified in the plan)
 4. If the plan needs to change mid-execution (new information, blocked path), update the plan file and confirm the revised approach with the user before continuing.
+5. An outgoing step (an email, a form, a post, a submission, a curated-list pull request) becomes an outbox item, and a decision the user wants to take later a question item, through `ops:decide`; never a file to copy-paste.
 
 **Opportunity lifecycle:** When researching and qualifying opportunities (grants, partnerships, platforms, etc.):
 1. Raw idea → backlog item. The item *is* the task: "research and qualify this."
@@ -54,7 +55,9 @@ Before updating state, review the deliverables. In autonomous execution this is 
 
 ### 5. Archive the plan
 
-Move the plan to `plans/completed/` with a date prefix: `YYYY-MM-DD_original-filename.md`.
+First handle each `ASKED (decide <id>` marker in the plan, since an archived plan is never read again: remove an answered one, which the work applied; move each open one into the backlog file the plan's work belongs to, as one entry `Revisit <matter> once to-decide item <id> is answered; went ahead with <recommendation>`, followed by the marker.
+
+Then move the plan to `plans/completed/` with a date prefix: `YYYY-MM-DD_original-filename.md`.
 
 ### 6. Report
 

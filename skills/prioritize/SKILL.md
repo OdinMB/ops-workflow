@@ -96,4 +96,5 @@ Determine execution order. Preferences:
 
 - **Never select more than 3** — better to complete a focused batch and reassess
 - **Skip tasks that need a real-world action** — `ops:work-autonomously` lists them
+- **Work carrying an `ASKED (decide <id>` marker** — not ready while that to-decide question is open and has `blocks` set; ready once it is answered, and applying the answer is part of the task
 - **Respect the user's priorities** — if the charter, MEMORY.md or state files indicate urgency on a topic, weight those tasks higher

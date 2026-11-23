@@ -56,8 +56,12 @@ Plan file path: plans/<batch>-<NN>-YYYY-MM-DD-<slug>.md
 
 After each planner agent completes, review its summary. If it recorded decisions or questions in the follow-up file, note them for the review phase.
 
+Once all planners have returned, do `ops:decide`'s "Adding an item" step 5 for the question items they wrote (their `Decide items:` lines): one commit touching only `to-decide/`, landed as that skill's "Landing to-decide items" says for the branch this session is on. Nothing else of this batch is committed.
+
 You can spawn multiple planner agents in parallel if the tasks don't directly relate to each other.
 
 # Review
 
 Once all plans are written, use the `/ops:review-followup` skill to walk through the follow-up file with the user. After each item is resolved, integrate the decision into the relevant plan file so each plan is self-contained. Then delete the follow-up file.
+
+Then offer to go through what's to decide (`ops:decide`). For each question it answers, apply the answer to its plan and remove the plan's `ASKED` marker, as you integrate follow-up answers.

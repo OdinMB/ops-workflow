@@ -9,7 +9,7 @@ Create a work plan for the following task: $ARGUMENTS
 
 ## Instructions
 
-1. **Research first.** Read `MEMORY.md`, `charter.md`, `backlog/INDEX.md`, and any relevant `state/` or `references/` files to understand current state and prior work. Check `plans/completed/` for related past tasks. Check `backlog/` for an existing draft plan that matches this task.
+1. **Research first.** Read `MEMORY.md`, `charter.md`, `backlog/INDEX.md`, and any relevant `state/` or `references/` files to understand current state and prior work. Check `plans/completed/` for related past tasks. Check `backlog/` for an existing draft plan that matches this task. Where a file you read carries an `ASKED (decide <id>` marker, read the item as `ops:decide`'s `references/format.md` says ("The ASKED marker"): plan with its answer, or with its recommendation while it is open.
 
 2. **Create or activate the plan file.** If a draft plan exists in `backlog/`, move it to `plans/`, update its date to today, and set status to `active`. Refine the plan based on your research. If no draft exists, write a new file at `plans/YYYY-MM-DD-<slug>.md` where the slug is a short kebab-case name derived from the task. Use today's date. Use this format:
 
@@ -35,6 +35,8 @@ What we're trying to accomplish and why. Be specific.
 - [ ] Criterion A
 - [ ] Criterion B
 ```
+
+Where the work ends in an outgoing step (an email, a form, a post, a submission, a curated-list pull request), the plan's step says "add an outbox item (`ops:decide`)", never a file to copy-paste; a decision the user wants to take later is a question item there too.
 
 Leave the sections below the plan blank — they get filled in during and after execution:
 

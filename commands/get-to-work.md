@@ -91,7 +91,7 @@ Follow the `ops:prioritize` skill:
 
 Execute the selected tasks one at a time, in this folder, by default. Run executors in parallel only where it pays off — two or three substantial tasks (research, drafting) whose files don't overlap — and then give each its own nested worktree (see **Parallel executors** below). Two writers never share a folder, and this one is yours: you commit here. At most three executors run at once. A task that takes minutes isn't worth the ceremony and the merge; sequence it.
 
-Planners always run in this folder, one at a time, before any worktree is made. Commit each new plan by its path before going on, so a worktree made afterwards carries it.
+Planners always run in this folder, one at a time, before any worktree is made. Commit each new plan by its path before going on, so a worktree made afterwards carries it. A planner's question items (its `Decide items:` line) go in a commit of their own, by their `to-decide/` paths, just before the plan's commit, so `/ops:review-followup` can land them from this branch (`ops:decide`, "Landing to-decide items").
 
 #### Classify each task as trivial or non-trivial
 
@@ -145,7 +145,7 @@ The notes file stays uncommitted in this folder, with the follow-up file's secti
 
 1. Review its summary for anything that should go in the follow-up file
 2. Verify the agent actually persisted insights: check if MEMORY.md or backlog files were updated when the task involved research or analysis. If the agent produced findings but didn't persist them, do it now (in its worktree, if it had one).
-3. Commit the task's changes, naming their paths: `git add -- <paths>`, then `git commit -m "[task-slug]: [what was done]" -- <paths>` — for a parallel executor, the same two commands with `git -C <worktree>`, inside its worktree. Take the paths from the executor's summary and `git status`; never `git add -A` or a bare `git commit` (see `ops:work-autonomously`, rule 4). Never name a `*-agent-notes.md` file: it stays uncommitted until Step 4 folds it in and deletes it
+3. Commit the task's changes, naming their paths: `git add -- <paths>`, then `git commit -m "[task-slug]: [what was done]" -- <paths>` — for a parallel executor, the same two commands with `git -C <worktree>`, inside its worktree. Take the paths from the executor's summary and `git status`; never `git add -A` or a bare `git commit` (see `ops:work-autonomously`, rule 4). Never name a `*-agent-notes.md` file: it stays uncommitted until Step 4 folds it in and deletes it. The task's `to-decide/` paths (its `Decide items:` line, plus any first-use files) go first, in a commit of their own, after `ops:decide`'s "Adding an item" step 5 checks (the dedup re-check; no housekeeping on this branch)
 4. Note the completed task in the Cycle Log
 
 ### Step 4: Merge Worktrees
@@ -153,7 +153,7 @@ The notes file stays uncommitted in this folder, with the follow-up file's secti
 If any executors ran in worktrees during this cycle, bring their work back into the run's branch once all of them have returned:
 
 1. From this folder, for each task branch: `git merge --no-ff <run>-<task>`
-2. If a merge conflict occurs, resolve it sensibly. The usual ones are an `INDEX.md`, `MEMORY.md` or a backlog file both tasks added to: keep both entries, in priority order. Otherwise prefer the more complete change, or combine both if they're complementary.
+2. If a merge conflict occurs, resolve it sensibly. The usual ones are an `INDEX.md`, `MEMORY.md` or a backlog file both tasks added to: keep both entries, in priority order. Where two task branches both created `to-decide/`'s first-use files (its `INDEX.md`, the outbox's channels page, ledger and numbers), keep the first merged copy. Otherwise prefer the more complete change, or combine both if they're complementary.
 3. Record any non-obvious conflict resolution under **Controversial Decisions** in the follow-up file
 4. Fold each task's notes file into the follow-up file, section by section, then delete the notes file
 5. Clean up: `git worktree remove .claude/worktrees/<run>-<task>` and `git branch -d <run>-<task>`. If git refuses because the worktree still holds uncommitted files, leave it and record it under **Files to Delete**; never `--force`
@@ -228,6 +228,6 @@ Commit the summary and follow-up files by path — `git add --` those two paths,
 
 When the user returns, show the run as `ops:work-autonomously`'s "Showing the run" says, and tell them in plain terms what the project gained and what it cost, what you deliberately left alone and why, and what still needs a decision from them. The table and the Stats block are the record a future session reads — don't read them out, don't recite file names, and don't turn counts into the briefing.
 
-Then use the `/ops:review-followup` skill to walk through the follow-up file.
+Then use the `/ops:review-followup` skill to walk through the follow-up file. It lands the run's to-decide items first and offers to go through what's to decide.
 
-Once follow-up items are resolved, offer the closing decision at the level of the work rather than the level of commits: keep all of it, keep it except one named piece — named by what it is, "the funder research", never by commit hash or filename — or leave the branch parked for now. Whichever they pick, map it onto the actual commits yourself.
+Once follow-up items are resolved, offer the closing decision at the level of the work rather than the level of commits: keep all of it, keep it except one named piece — named by what it is, "the funder research", never by commit hash or filename — or leave the branch parked for now. Whichever they pick, map it onto the actual commits yourself. To-decide items whose work is left out are archived as `withdrawn` on the default branch, as `ops:decide`'s "Landing to-decide items" says; a parked branch leaves its items open.

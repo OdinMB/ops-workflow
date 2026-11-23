@@ -26,6 +26,8 @@ If the repo's CLAUDE.md has an `## Autopilot` section, autopilot's files are che
 
 An `autopilot/` folder left from before autopilot moved into this layout waits for autopilot to migrate it: leave it out of every check and fix.
 
+`to-decide/`, the queue of what waits for the user's decision (`ops:decide`), is indexed through its own `INDEX.md`, whose fixed text never lists items: the files in `to-decide/items/` and `to-decide/archive/` are exempt from checks 1, 3 and 9. Never move, split, rename or archive `items/`, `archive/`, `outbox/ledger.md` or `outbox/HALT`, or anything in them.
+
 ### 1. INDEX.md Accuracy
 
 For every folder that contains an `INDEX.md`:
@@ -57,9 +59,11 @@ Check `_Last updated:_` lines in `state/` and `backlog/` files. Flag any that ar
 
 ### 5. WAITING Markers
 
-Grep for `WAITING (` across all files. For each match:
+Grep for `WAITING (` across all files except `to-decide/outbox/ledger.md`, whose waiting-fors the walk of the to-decide queue lists from their 7-day chase date and alone updates. For each match:
 - Extract who/what is being waited on and the since-date
 - Flag any that are older than 30 days — they may need follow-up
+
+Also grep for `ASKED (decide ` across all files. For each marker, read `to-decide/archive/<id>.md`, else `to-decide/items/<id>.md`, and flag it when the item is answered or dropped (an answer no run has applied yet) or exists in neither folder. Flag only: applying an answer is the work's own.
 
 ### 6. Stale Backlog Items
 
@@ -102,6 +106,9 @@ _Generated: <today's date>_
 ## Stale WAITING Markers
 - [ ] `backlog/growth.md:15` — WAITING (Nieman Lab reply, since 2026-01-10) — 63 days
 
+## Unapplied Answers
+- [ ] `plans/newsletter.md:12` — ASKED (decide 2026-03-02_first-issue-audience) — answered "Teachers", not yet applied
+
 ## Stale Backlog Items
 - [ ] `backlog/growth.md:8` — "Research podcast directories" — output exists at `references/podcasting/directories.md`, delete from backlog
 
@@ -137,6 +144,7 @@ With the record in hand, fix every issue you can. Specifically:
 Do **not** auto-fix:
 - Stale dates (flag only — the content may still be accurate)
 - Stale WAITING markers (flag only — needs the user's judgement)
+- `ASKED (decide ` markers (flag only — the work that continues applies the answer)
 - Backlog priority order (flag only — needs the user's judgement)
 
 After fixing, update the record: change `[ ]` to `[x]` for each fixed item and append a brief note of what was done.
@@ -149,6 +157,7 @@ Then bring only what needs the user's judgement, a short paragraph each, framed 
 
 - **A state file whose facts may have moved** — what it currently claims, what decision is resting on that claim, and what changes if the claim is out of date.
 - **A WAITING marker old enough that the answer probably isn't coming** — who it's on and how long it's been, and what the project can't settle until it resolves. Offer chase it, drop it and proceed on a stated assumption, or keep waiting, and say which you'd pick.
+- **An answer waiting to be applied** — the matter the marker sits beside, what the user answered, and that the next run working on that file applies it; or, for a marker whose item is gone, that the question can no longer be found. Offer to apply it now through `/ops:handle`, or leave it to the next run.
 - **A backlog file whose order no longer matches what matters** — what's sitting at the top, what's below it that now looks more consequential, and what it costs to leave the order alone.
 
 End each with your recommendation and the one thing you need: a question about priority, intended direction, or acceptable cost. Use **AskUserQuestion** where the choice is closed-form. If nothing needs their judgement, say so in a sentence and stop.

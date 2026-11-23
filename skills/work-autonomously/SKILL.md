@@ -11,7 +11,7 @@ Rules for commands and skills that run without user input (e.g., `/ops:get-to-wo
 
 1. **Never stop for user input.** Record questions and move on.
 2. **Delete only what the list below allows.** Record every other intended deletion under **Files to Delete** in the follow-up file.
-3. **Never push to remote.** Only local branches and commits.
+3. **Never push to remote,** except a commit touching only `to-decide/` on the repository's default branch, as `ops:decide` says ("Landing to-decide items"), unless the user's own rules forbid that push. Otherwise only local branches and commits.
 4. **Commit with explicit pathspecs.** Name the paths you changed on the commit itself: `git add -- <path> <path> …` (needed for new files, which a commit pathspec alone does not pick up), then `git commit -m "<message>" -- <path> <path> …`. Never `git add -A`, `git add .` or `git commit -a`, and never a bare `git commit` after staging: a plain commit takes the whole index, so it can sweep a parallel agent's or the user's half-finished work into your commit. Work out the paths from the agent's summary and `git status`.
 5. **When uncertain, make a sensible choice and move on.** Record your reasoning and alternatives in the follow-up file so the user can review. Only skip when the wrong choice could have truly bad consequences (data loss, security, breaking external contracts). Getting work done with transparent doubts beats a slightly lower chance of mistakes.
 6. **No real-world actions** (the list below).
@@ -28,7 +28,9 @@ This is the one full list; agents and commands point here. Never:
 - Make purchases or financial transactions
 - Contact anyone on behalf of the user
 
-You can: research (web search, read public pages), write files, create plans, analyze data, produce drafts and artifacts the user can later use for world-affecting actions, and maintain the repo's knowledge system.
+You can: research (web search, read public pages), write files, create plans, analyze data, produce drafts and artifacts the user can later use for world-affecting actions, maintain the repo's knowledge system, and put outgoing steps and questions only the user can answer in the project's to-decide queue (`ops:decide`).
+
+**The one exception, in a session the user is chatting in.** Inside `ops:decide`'s walk, the user's answer to an outbox card that showed one item's exact text and field values authorises that content, once. Only content whose SHA-256 matches the hash the card showed is executed or filled in, and only where the channel registry's row and the project's channels page allow the act. An email is only ever a link the user opens and sends; a website form is filled and left for the user to submit. A release or tag stays a prefilled page the user publishes. Unattended runs and subagents act on nothing, and a question's answer is not an act. Every other file that mentions this points here.
 
 ### Deletions an unattended run may make
 
@@ -57,7 +59,7 @@ Items where the agent made a judgment call the user should review.
 Opportunities identified but not acted on, with reasons.
 
 ## User Input Needed
-Questions that blocked progress on specific items.
+Questions that blocked progress on specific items. An agent that writes its questions to the to-decide queue (`ops:decide`) lists only `decide <id>` lines here.
 
 ## Files to Delete
 Files that should be removed but are not on the list of deletions an unattended run may make.

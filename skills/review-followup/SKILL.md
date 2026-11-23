@@ -8,7 +8,11 @@ argument-hint: "[optional path to follow-up file]"
 
 Process follow-up `.md` files left by autonomous commands (`/ops:batch-execute`, `/ops:get-to-work`).
 
-## 1. Find the follow-up file
+## 1. Land the run's to-decide items
+
+If the current branch is a run's branch (not the default branch) and holds commits that touch only `to-decide/` and are not on the default branch yet, land them first, with no decision asked, by landing from a branch as `ops:decide`'s "Landing to-decide items" says (load `ops:decide` with the Skill tool, which also gives the script's folder). Then say in one line how many items the run added, by kind, and offer to go through what's to decide now or after this review; the walk is `ops:decide`'s `references/walk.md`. If the run added none, say nothing about it.
+
+## 2. Find the follow-up file
 
 If `$ARGUMENTS` contains a file path, use that. Otherwise, search for follow-up files:
 
@@ -18,11 +22,11 @@ If `$ARGUMENTS` contains a file path, use that. Otherwise, search for follow-up 
 
 Read the file. Also read the branch's git log (`git log main..HEAD --oneline`) to understand what was done.
 
-## 2. Frame what's open
+## 3. Frame what's open
 
 Triage first (see Rules), then open with two or three sentences: what the run produced, and what kinds of decisions are still waiting on the user. If whoever invoked this skill has already said what the run produced — the `/ops:get-to-work` handoff does — don't say it again; open with what's still open. No item count, no section-by-section inventory, no commit count — the branch and its log are yours to keep track of. Unless a handoff already did, show the run as `ops:work-autonomously`'s "Showing the run" says.
 
-## 3. Walk through each section
+## 4. Walk through each section
 
 **Decidable before asked.** Never ask "what do you want to do about X?" without first making X decidable — at the level the user decides at. Read the plan file, the artifact, the state file, run `git show` on the commit, whatever it takes so *you* understand the concrete reality. Then say it in plain terms: what the project has now, what's wrong or thin about it, what each option would change, and what it costs. Don't paste what you read. Quote a document only when the text itself is the thing being decided — copy the user will send, an answer to a form, a spec — or when they ask.
 
@@ -41,7 +45,7 @@ The agent made a judgment call. For each, say what it chose and why in terms of 
 - **Modify** — adjust the approach (ask what they want)
 
 ### User Input Needed
-Questions the agent couldn't resolve. Read the plan file, the artifact, or the reference material first, then ask about intent — what the deliverable has to achieve, who it's for, what's acceptable — with concrete options where possible. Never hand the agent's question back in the agent's terms. After getting the answer, act on it: revise the artifact, the plan, or the state file it changes.
+Questions the agent couldn't resolve. A `decide <id>` line is not asked here: that question waits in the to-decide queue, offered in step 1. Read the plan file, the artifact, or the reference material first, then ask about intent — what the deliverable has to achieve, who it's for, what's acceptable — with concrete options where possible. Never hand the agent's question back in the agent's terms. After getting the answer, act on it: revise the artifact, the plan, or the state file it changes.
 
 ### Files to Delete
 For each entry: what the file held, why nothing needs it now, and what's lost if that judgment is wrong. Group entries that share the same reasoning into one ask; paths go at the end of an entry, never at the front of it. Offer:
@@ -69,7 +73,7 @@ Potential new work items. For each:
 - **Add to backlog** — add as a backlog item
 - **Dismiss** — not worth pursuing
 
-## 4. Clean up
+## 5. Clean up
 
 After all items are resolved:
 

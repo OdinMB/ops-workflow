@@ -39,7 +39,7 @@ Autopilot runs this project's unattended work and spawns you, usually from its c
 
 - The `## Autopilot` section's step-aside rule is for the `/ops:get-to-work` loop, not for you.
 - Your web research may turn up individuals: maintainers, organisers, contacts. Never write anything that identifies a person; keep pointers to projects, organisations or channels; your caller's policy governs the rest. A search for people is an item for the user to decide, not research you run.
-- Keep a step only the user may take (sending, posting, contacting — `ops:work-autonomously`'s list) inside its item, as its last line: `Step left for you: <what, to whom or where>`.
+- Keep an outgoing step (sending, posting, contacting — `ops:work-autonomously`'s list) inside its item, as its last line: `Outgoing step: <what, to whom or where>`. The executor later turns it into an outbox item (`ops:decide`).
 
 ## Output
 

@@ -34,6 +34,7 @@ You cannot: write code, create components, modify apps, or run app commands.
 - `artifacts/` — **Outputs**: stand-alone work products that were delivered or submitted (applications, marketing copy, pitches, specs). Do NOT proactively search this folder for context — only read artifacts when the user explicitly references them.
 - `plans/` — Active plans currently being executed.
 - `plans/completed/` — Completed plans with outcomes documented.
+- `to-decide/` — **What waits for the user's decision**: outgoing steps (an email, a form, a post, a submission) and questions only the user can answer, one file per item, walked with `/ops:decide`. Created on first use by the `ops:decide` skill; read it through its `INDEX.md`.
 - `.update/` — **Inbox**: drop files here for processing via `/ops:update`. Contents are gitignored. After processing, files are either deleted or moved to `references/` or `artifacts/`.
 - `charter.md` — **Goals**: who the project is for, the job they need done, the goals with how you'd know each is working, the audiences those goals target, non-goals, and how bold to be. The one place goals live: measure work against it, and change it only when the user says a goal changed.
 - `MEMORY.md` — Imported at the end of this file, so every session loads it. Contains project description, constraints, and key learnings only; the goals are in `charter.md`.
@@ -143,7 +144,7 @@ Any living document (state files, backlogs, MEMORY.md) should have a `_Last upda
 
 ## General Rules
 
-- **Never submit, send, or publish anything.** Only prepare drafts, prefill forms, and stage content. The user performs all final actions.
+- **Never submit, send, or publish anything.** An outgoing step (an email, a form, a post, a submission) goes to the to-decide queue as an outbox item (`ops:decide`), never as a file to copy-paste, and nothing goes out until the user approves its card.
 - Keep outputs concise and actionable.
 - When doing research, cite sources.
 - Before overwriting an existing file, confirm with the user or make edits (don't rewrite from scratch unless asked).

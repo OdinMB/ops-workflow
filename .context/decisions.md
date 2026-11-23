@@ -13,3 +13,5 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0002 · Ops yields a repo's product to autopilot when an autopilot/ folder is present](decisions/0002-yield-product-to-autopilot.md) — superseded by ADR-0003
 - [ADR-0003 · Goals live in a root charter.md, and autopilot works in the ops layout instead of an autopilot/ folder](decisions/0003-root-charter-and-shared-layout-with-autopilot.md)
 - [ADR-0004 · With autopilot as the caller, the ops planner and executor write nothing that identifies a person](decisions/0004-autopilot-called-agents-write-no-identifiers.md)
+- [ADR-0005 · Each ops repo keeps one to-decide/ queue for the owner's decisions; any agent adds to it, and he walks it by priority](decisions/0005-to-decide-queue.md)
+- [ADR-0006 · An outbox card he approves while chatting authorises that item's exact content once; unattended runs act on nothing](decisions/0006-outbox-card-authorises-its-content-once.md)

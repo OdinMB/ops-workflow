@@ -17,7 +17,7 @@ Follow the `ops:work-autonomously` skill throughout.
 4. Build the ordered work queue: merge plan files (`plans/<batch>-NN-*.md`) and any entries in `plans/<batch>-direct-tasks.md` into a single list sorted by numeric prefix. Only include files matching this batch's prefix — leave other batches alone. Don't look ahead, don't run items in parallel.
 5. Process the queue in order. Plan-file items go through the plan-based flow below; direct-task items go through the direct-task flow.
 6. After all items are processed, use the `/ops:review-followup` skill to walk through follow-up items with the user.
-7. When all follow-up items are resolved, confirm with the user to merge the branch. Then perform the merge.
+7. When all follow-up items are resolved, confirm with the user to merge the branch. Then perform the merge. To-decide items whose work the user leaves out of the merge are archived as `withdrawn` on the default branch, as `ops:decide`'s "Landing to-decide items" says.
 
 # Execution (plan files)
 
@@ -32,7 +32,7 @@ After each executor agent completes:
 
 1. Review its summary for status and any follow-up items. Note the summary's **Effort** line — if one delegation's effort dwarfs its peers, mention it in the follow-up file so the batch's expensive spots stay visible.
 2. Verify the agent persisted insights: check if MEMORY.md or backlog files were updated when appropriate. If the agent produced findings but didn't persist them, do it now.
-3. Commit the plan's changes (artifacts + state updates + completed plan) with a descriptive message, naming their paths: `git add -- <paths>`, then `git commit -m "<message>" -- <paths>`. Take the paths from the executor's summary and `git status`; never `git add -A` or a bare `git commit` (see `ops:work-autonomously`, rule 4)
+3. Commit the plan's changes (artifacts + state updates + completed plan) with a descriptive message, naming their paths: `git add -- <paths>`, then `git commit -m "<message>" -- <paths>`. Take the paths from the executor's summary and `git status`; never `git add -A` or a bare `git commit` (see `ops:work-autonomously`, rule 4). The plan's `to-decide/` paths (the executor's `Decide items:`, plus any first-use files) go first, in a commit of their own, after `ops:decide`'s "Adding an item" step 5 checks, so `/ops:review-followup` can land them from this branch
 
 Don't batch commits across multiple plans — one commit per plan.
 
