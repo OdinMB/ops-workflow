@@ -510,6 +510,7 @@ describe('act', () => {
       '# List\r\n\r\n- [Alpha](https://alpha.example) - First.\r\n- [Actually Relevant](https://example.org) - Calm news.\r\n- [Beta](b) - Second.\r\n');
     assert.equal(readFileSync(join(payloadRoot, ID, 'path.txt'), 'utf8'), 'README.md');
     assert.equal(readFileSync(join(payloadRoot, ID, 'repo.txt'), 'utf8'), 'someone/awesome-news');
+    assert.equal(readFileSync(join(payloadRoot, ID, 'act.txt'), 'utf8'), 'github-pr');
   });
 
   test('what card refuses is refused even with a matching hash', () => {

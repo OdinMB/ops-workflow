@@ -21,10 +21,12 @@ always hold belongs in a hook or a deny rule, not in a skill's text.
 
 `decide.mjs act` writes an approved item's payload to `<system temp>/ops-decide/<id>/`: for a GitHub
 act `repo.txt`, `subject.txt` and `body.txt`, and for a curated-list pull request also `content.txt`
-and `path.txt`. The walk deletes the folder once the act is recorded. The skill defines no age for a
-payload. Claude Code's hook input carries `agent_id` only when the hook fires inside a subagent
-(code.claude.com/docs/en/hooks, common input fields), and a hook inherits the session's environment,
-so `CLAUDE_UNWATCHED` is visible to it.
+and `path.txt`; with this decision it also writes `act.txt`, the item's act, so the guard can tell an
+issue's payload from a curated-list pull request's and from a release's, which is a page the user
+publishes. The walk deletes the folder once the act is recorded. The skill defines no age for a
+payload. Claude Code's hook input carries `agent_id` only when the hook fires inside a subagent or
+an in-process teammate (code.claude.com/docs/en/hooks, common input fields), and a hook inherits
+the session's environment, so `CLAUDE_UNWATCHED` is visible to it.
 
 ## Decision
 
@@ -33,20 +35,25 @@ The plugin ships `hooks/hooks.json` with one PreToolUse command hook on Bash,
 never start it. The script finds every `gh` call in the command, nested ones in `sh -c`, `eval` and
 `$( )` included, and acts only on the calls that write to GitHub: `gh issue create`,
 `gh pr create` (and their `new` aliases, not `--web`), and `gh api` with a method other than GET,
-with `-f`/`-F`/`--field`/`--raw-field` and no explicit GET, or with `--input`; a GraphQL call counts
-only when it carries a mutation or an input file. It acts only in an ops repo, the nearest folder up
+with `-f`/`-F`/`--field`/`--raw-field` and no explicit GET, or with `--input`; a GraphQL call reads
+only when every query it sends is written out in the command (not `@file`, not built by `$VAR`,
+`$( )` or backticks) and none is a mutation. It acts only in an ops repo, the nearest folder up
 to the git root that holds `to-decide/`. There it blocks with exit 2 and a reason:
 
-- when `CLAUDE_UNWATCHED` is set (to anything but `0`);
+- when `CLAUDE_UNWATCHED` is set, to any value, as the walk's gate reads it;
 - when the hook input has an `agent_id`;
-- when no payload folder written in the last 60 minutes matches the call: for a create, `--repo`
-  must equal `repo.txt`, `--body-file` must be that folder's `body.txt`, `--body` must be absent, and
-  `--title` must equal `subject.txt` or read it from that folder; for a `gh api` write, the endpoint
-  must be `repos/<owner>/<name>/…` with the name of a payload's repository, so the user's fork of a
-  curated list passes.
+- when no payload folder written in the last 60 minutes for the matching act matches the call: an
+  issue needs a `github-issue` payload, a pull request and any `gh api` write a `github-pr` one, and
+  a `github-release` payload opens nothing. For a create, `--repo` must equal `repo.txt`,
+  `--body-file` must be that folder's `body.txt`, `--body` must be absent, and `--title` must equal
+  `subject.txt` as written or, where the shell substitutes it, read it from that folder; for a
+  `gh api` write, the endpoint must be `repos/<owner>/<name>/…` with the name of the payload's
+  repository, so the user's fork of a curated list passes.
 
-Where the command cannot be parsed, or the hook input cannot be read, it blocks only if the text
-could hold a `gh` issue, pull-request or api call; everything else passes untouched. This
+The command is read as POSIX shell: quotes, `#` comments, `$( )`, backticks, `sh -c`, `eval` and
+heredoc bodies (read as commands, since one may be fed to a shell). Where the command cannot be
+parsed, or the hook input cannot be read, it blocks only if the text could hold a `gh` issue,
+pull-request or api call; everything else passes untouched. This
 mechanises ADR-0006's accepted limits; ADR-0006's rule and its single home in `ops:decide` stand.
 
 ## Consequences
@@ -56,7 +63,12 @@ through `gh api`, and a watched session can do so only with the title, body file
 payload `act` wrote within the hour, so the hash check of ADR-0006 now reaches the `gh` call itself
 for issues and pull requests. The `gh api` check is weaker: it matches the repository's name, not
 the content written, so a pull request's file change is held to the right repository but not to
-`content.txt`. `gh repo fork`, browser form filling and other tools are not covered. The guard
+`content.txt`. `gh repo fork`, browser form filling and other tools are not covered; that includes
+the PowerShell tool, where it is enabled, since the hook's matcher is `Bash` and its tokenizer reads
+only POSIX shell. A `gh` reached through a variable (`$GH issue create`) is not recognised as `gh`.
+A heredoc that only feeds a file but holds a `gh` write is refused, which is friction, not a leak.
+The `if` filter `Bash(*gh*)` also matches words such as "github" or "through", which only costs a
+Node start. The guard
 starts only for commands containing `gh` and only where `to-decide/` exists, so other repositories
 and other commands pay nothing beyond the filter, but in an ops repo every GitHub write through `gh`
 outside the walk is refused, a GraphQL mutation and a watched session's own unrelated pull request

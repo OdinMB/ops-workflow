@@ -36,7 +36,11 @@ export function buildAct(item, built, { baseFile } = {}) {
   } else if (built.actUrl) {
     files['url.txt'] = built.actUrl;
   }
-  if (GITHUB_ACTS.includes(f.act)) files['repo.txt'] = f.target;
+  if (GITHUB_ACTS.includes(f.act)) {
+    files['repo.txt'] = f.target;
+    // The plugin's outbox guard (hooks/outbox-guard.mjs) lets a gh call through only for the act it belongs to.
+    files['act.txt'] = f.act;
+  }
   if (f.act === 'github-pr') {
     // Only the built (hashed) values: built.form holds every field of the item, {link} filled in.
     const value = (name) => built.form.find((x) => x.name.toLowerCase() === name)?.value;

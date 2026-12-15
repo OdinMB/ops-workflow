@@ -12,7 +12,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const NOW = new Date('2026-12-15T12:00:00Z');
 
 /** An ops repo (with to-decide/), a plain repo, and a payload root holding one fresh payload. */
-function setup({ age = 5 } = {}) {
+function setup({ age = 5, act = 'github-issue' } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'outbox-guard-'));
   const ops = join(root, 'ops');
   mkdirSync(join(ops, 'to-decide', 'items'), { recursive: true });
@@ -25,6 +25,7 @@ function setup({ age = 5 } = {}) {
   writeFileSync(join(dir, 'repo.txt'), 'example-org/awesome-list');
   writeFileSync(join(dir, 'subject.txt'), 'Add Example');
   writeFileSync(join(dir, 'body.txt'), 'Adds Example.');
+  if (act) writeFileSync(join(dir, 'act.txt'), act);
   const stamp = new Date(NOW.getTime() - age * 60_000);
   utimesSync(join(dir, 'repo.txt'), stamp, stamp);
   return { ops, plain, payloadRoot, dir };
@@ -71,6 +72,15 @@ describe('classify', () => {
     assert.equal(classify(['api', 'graphql', '-f', 'query={ viewer { login } }']), null);
     assert.deepEqual(classify(['api', 'graphql', '-f', 'query=mutation { x }']), { kind: 'api', endpoint: 'graphql' });
   });
+  test('a GraphQL query the guard cannot read counts as a write', () => {
+    const graphql = (command) => classify(ghCalls(command)[0]);
+    assert.equal(graphql('gh api graphql -f query=\'query($o: String!) { repository(owner: $o) { id } }\' -f o=x'), null);
+    assert.deepEqual(graphql('gh api graphql -F query=@m.graphql'), { kind: 'api', endpoint: 'graphql' });
+    assert.deepEqual(graphql('gh api graphql -f query="$(cat m.graphql)"'), { kind: 'api', endpoint: 'graphql' });
+    assert.deepEqual(graphql('gh api graphql -f query="$Q"'), { kind: 'api', endpoint: 'graphql' });
+    assert.deepEqual(graphql('gh api graphql -f query=$(cat m.graphql)'), { kind: 'api', endpoint: 'graphql' });
+    assert.deepEqual(graphql('gh api graphql -f owner=x'), { kind: 'api', endpoint: 'graphql' });
+  });
 });
 
 describe('guard', () => {
@@ -100,7 +110,64 @@ describe('guard', () => {
     const s = setup();
     assert.equal(run(s, issueCall(s)).block, false);
     assert.equal(run(s, `gh issue create --repo example-org/awesome-list --title "$(cat ${fp(s, 'subject.txt')})" --body-file ${fp(s, 'body.txt')}`).block, false);
-    assert.equal(run(s, 'gh api -X POST repos/my-login/awesome-list/git/refs -f ref=refs/heads/x -f sha=abc').block, false);
+    const pr = setup({ act: 'github-pr' });
+    assert.equal(run(pr, 'gh api -X POST repos/my-login/awesome-list/git/refs -f ref=refs/heads/x -f sha=abc').block, false);
+    assert.equal(run(pr, 'gh api -X PUT "repos/$LOGIN/awesome-list/contents/README.md" -f content="$(base64 -w0 c.txt)"').block, false);
+    assert.equal(run(pr, `gh pr create --repo example-org/awesome-list --head me:x --title "Add Example" --body-file ${fp(pr, 'body.txt')}`).block, false);
+  });
+  test('a payload opens only its own act', () => {
+    const issue = setup();
+    assert.equal(run(issue, `gh pr create --repo example-org/awesome-list --head me:x --title "Add Example" --body-file ${fp(issue, 'body.txt')}`).block, true);
+    assert.equal(run(issue, 'gh api -X POST repos/my-login/awesome-list/forks').block, true);
+    const pr = setup({ act: 'github-pr' });
+    assert.equal(run(pr, issueCall(pr)).block, true);
+    const release = setup({ act: 'github-release' });
+    assert.equal(run(release, issueCall(release)).block, true);
+    assert.equal(run(release, `gh pr create --repo example-org/awesome-list --title "Add Example" --body-file ${fp(release, 'body.txt')}`).block, true);
+    assert.equal(run(release, 'gh api -X POST repos/example-org/awesome-list/releases').block, true);
+    const old = setup({ act: null });
+    assert.equal(run(old, issueCall(old)).block, true);
+  });
+  test('a title with a literal $ is compared as written; an expanded one must read subject.txt', () => {
+    const s = setup();
+    writeFileSync(join(s.dir, 'subject.txt'), 'Save $5');
+    const body = fp(s, 'body.txt');
+    assert.equal(run(s, `gh issue create --repo example-org/awesome-list --title 'Save $5' --body-file ${body}`).block, false);
+    assert.equal(run(s, `gh issue create --repo example-org/awesome-list --title "Save \\$5" --body-file ${body}`).block, false);
+    assert.equal(run(s, `gh issue create --repo example-org/awesome-list --title "Save $5" --body-file ${body}`).block, true);
+    assert.equal(run(s, `gh issue create --repo example-org/awesome-list --title "$T" --body-file ${body}`).block, true);
+  });
+  test('Windows paths and Git Bash /c/ paths match the payload folder', () => {
+    const s = setup();
+    const win = (command) => guard(input(command, s.ops), { env: {}, payloadRoot: s.payloadRoot, now: NOW, platform: 'win32' });
+    const back = join(s.dir, 'body.txt').replace(/\//g, '\\');
+    assert.equal(win(`gh issue create --repo example-org/awesome-list --title "Add Example" --body-file "${back}"`).block, false);
+    const fwd = fp(s, 'body.txt');
+    const drive = /^([A-Za-z]):\//.exec(fwd);
+    if (drive) {
+      const gitBash = `/${drive[1].toLowerCase()}/${fwd.slice(3)}`;
+      assert.equal(win(`gh issue create --repo example-org/awesome-list --title "Add Example" --body-file ${gitBash}`).block, false);
+    }
+    assert.equal(win(`gh issue create --repo example-org/awesome-list --title "Add Example" --body-file "C:\\other\\body.txt"`).block, true);
+  });
+  test('a nested write through sh -c, eval or a heredoc fed to a shell is checked', () => {
+    const s = setup();
+    assert.equal(run(s, 'bash -c "gh api -X DELETE repos/a/b"').block, true);
+    assert.equal(run(s, 'eval "gh issue create --repo a/b --title t --body x"').block, true);
+    assert.equal(run(s, 'bash <<\'EOF\'\ngh issue create --repo a/b --title t --body x\nEOF').block, true);
+    assert.equal(run(s, 'bash -c "gh issue create --repo a/b"', { env: { CLAUDE_UNWATCHED: '1' } }).block, true);
+    assert.equal(run(s, 'bash <<EOF\ngh issue create --repo a/b --title t --body x\necho it\'s done\nEOF').block, true);
+  });
+  test('comments and heredoc bodies do not trip the guard', () => {
+    const s = setup();
+    assert.equal(run(s, 'echo x # gh issue create --repo a/b').block, false);
+    assert.equal(run(s, 'cat > notes.md <<EOF\nIt\'s about the gh pr workflow\nEOF\ngit status').block, false);
+    assert.equal(run(s, 'cat <<<"gh issue"').block, false);
+  });
+  test('an unwatched run is refused whatever CLAUDE_UNWATCHED holds', () => {
+    const s = setup();
+    assert.equal(run(s, issueCall(s), { env: { CLAUDE_UNWATCHED: '0' } }).block, true);
+    assert.equal(run(s, issueCall(s), { env: { CLAUDE_UNWATCHED: '' } }).block, true);
   });
   test('a call that differs from the payload is refused', () => {
     const s = setup();
@@ -154,4 +221,5 @@ test('hooks.json runs the guard on Bash through the plugin root', async () => {
   const [entry] = config.hooks.PreToolUse;
   assert.equal(entry.matcher, 'Bash');
   assert.match(entry.hooks[0].command, /\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/outbox-guard\.mjs/);
+  assert.equal(entry.hooks[0].if, 'Bash(*gh*)');
 });
