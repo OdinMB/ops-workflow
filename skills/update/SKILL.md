@@ -6,7 +6,7 @@ argument-hint: <content to integrate, or empty to process .update/ folder>
 
 # Update
 
-Ingest external information into this ops repo's knowledge base. Two modes depending on whether arguments are provided. An unattended run (such as `/ops:tidy`) spawns the `ops:updater` agent instead, which follows inbox mode in a context of its own.
+Ingest external information into this ops repo's knowledge base. Two modes depending on whether arguments are provided. A command that clears the inbox as one step of a larger job (such as `/ops:tidy`'s pre-check) spawns the `ops:updater` agent instead, which follows inbox mode in a context of its own.
 
 ## Detect Mode
 

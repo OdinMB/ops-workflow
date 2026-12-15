@@ -52,9 +52,10 @@ For each **needs-plan** task, spawn a planner with `subagent_type: "ops:planner"
 Task description: <the task or idea to plan>
 Follow-up file path: plans/<batch>-<NN>-agent-notes.md
 Plan file path: plans/<batch>-<NN>-YYYY-MM-DD-<slug>.md
+Other planners run beside you: write only new question items, and put a question that matches an open item in your notes file instead of adding to that item.
 ```
 
-Planners share this folder, so each writes only its own plan file, its own notes file and its own question items; no planner writes the follow-up file. Create each notes file before spawning its planner, with the follow-up file's section headings. Run planners for tasks that don't directly relate to each other in parallel, **at most three at once**; start the next as one returns. Run a planner whose task builds on another task's plan after that plan exists.
+Planners share this folder, so each writes only its own plan file, its own notes file and new question items of its own; no planner writes the follow-up file or any shared file. Before spawning the first planner, create `to-decide/` with its first-use files where it is missing (`ops:decide`, "Adding an item", step 2), so no two planners race to create them; and tell each planner in its prompt that a question matching an open item goes in its notes file rather than into that item, for you to add once it returns. Create each notes file before spawning its planner, with the follow-up file's section headings. Run planners for tasks that don't directly relate to each other in parallel, **at most three at once**; start the next as one returns. Run a planner whose task builds on another task's plan after that plan exists.
 
 After each planner returns, review its summary, then fold its notes file into the follow-up file, section by section, and delete the notes file (`ops:work-autonomously` allows that deletion). Only this session writes the follow-up file.
 
@@ -64,4 +65,4 @@ Once all planners have returned, load `ops:decide` with the Skill tool and do it
 
 Once all plans are written, walk the follow-up file with the user through `/ops:review-followup`, which records each resolution in its plan and then deletes the file.
 
-Then offer to go through what's to decide (`ops:decide`). For each question it answers, apply the answer to its plan and remove the plan's `ASKED` marker, as you integrate follow-up answers.
+Then offer to go through what's to decide (`ops:decide`). For each question it answers, apply the answer to its plan and remove the plan's `ASKED` marker, as `/ops:review-followup` does for follow-up answers.
