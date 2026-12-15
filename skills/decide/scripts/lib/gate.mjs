@@ -3,16 +3,21 @@
 import { ACTS_BY_LANE, LANES, OWN_REPO_ACTS, itemRepo } from './acts.mjs';
 import { parseStamp, listOf } from './item.mjs';
 
+/** A registry row checked more than this many days ago caps its channel at research (registry.md, Channels). */
 export const STALE_DAYS = 183;
 
 function laneRank(lane) {
   return LANES.indexOf(lane);
 }
 
+/** The moment a row checked on `checked` (YYYY-MM-DD) goes stale: any time after it. */
+export function staleFrom(checked) {
+  return new Date(Date.parse(`${checked}T00:00:00Z`) + STALE_DAYS * 86_400_000);
+}
+
 /** The highest lane the item's channel may use now: min(registry ceiling, channels page), stale rows capped at research. */
 export function effectiveCeiling(row, pageRow, now) {
-  const checked = new Date(`${row.checked}T00:00:00Z`);
-  const stale = (now - checked) / 86_400_000 > STALE_DAYS;
+  const stale = now > staleFrom(row.checked);
   const ranks = [laneRank(row.ceiling), laneRank(pageRow.lane), ...(stale ? [laneRank('research')] : [])];
   return { lane: LANES[Math.min(...ranks)], stale };
 }
@@ -45,7 +50,9 @@ export function gateOutbox(item, project, { now, addresses }) {
   if (row && pageRow) {
     const ceiling = effectiveCeiling(row, pageRow, now);
     if (laneRank(f.lane) > laneRank(ceiling.lane)) {
-      const why = ceiling.stale ? `its registry row was checked more than ${STALE_DAYS} days ago, so it is capped at research`
+      const why = ceiling.stale
+        ? `its registry row was checked on ${row.checked}, more than ${STALE_DAYS} days ago, so it is capped at research. `
+          + 'The registry ships with the ops plugin: /plugin update brings rows checked again, or redraft the item for the research lane'
         : `the highest lane allowed is ${ceiling.lane} (registry ${row.ceiling}, channels page ${pageRow.lane})`;
       errors.push(`lane ${f.lane} is too high for ${f.channel}: ${why}`);
     }

@@ -16,3 +16,4 @@ its file, `.context/decisions/NNNN-<short-slug>.md`; and add its line at the bot
 - [ADR-0005 · Each ops repo keeps one to-decide/ queue for the owner's decisions; any agent adds to it, and he walks it by priority](decisions/0005-to-decide-queue.md)
 - [ADR-0006 · An outbox card he approves while chatting authorises that item's exact content once; unattended runs act on nothing](decisions/0006-outbox-card-authorises-its-content-once.md)
 - [ADR-0007 · A plugin hook holds gh writes from an ops repo to a watched main session and a fresh approved payload](decisions/0007-outbox-guard-hook.md)
+- [ADR-0008 · The approved-payload contract lives in one module that decide.mjs and the outbox guard both import](decisions/0008-one-payload-contract-module.md)

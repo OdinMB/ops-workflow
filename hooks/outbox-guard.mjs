@@ -3,16 +3,17 @@
 // writes to GitHub (gh issue create, gh pr create, gh api with a write method or fields) through
 // only in a watched main session, and only for content decide.mjs act has just written out as an
 // approved payload. Every other command passes untouched. Mechanises ADR-0006's accepted limits;
-// see ADR-0007. Zero dependencies; tests in outbox-guard.test.mjs.
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+// see ADR-0007. The payload contract (folder, file names, acts, freshness) comes from the decide
+// skill's payload.mjs, which decide.mjs writes by (ADR-0008). Zero dependencies; tests in
+// outbox-guard.test.mjs, and the end-to-end one in decide.test.mjs.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { isEntryPoint } from '../skills/decide/scripts/lib/entry.mjs';
+import {
+  DEFAULT_PAYLOAD_ROOT, FRESH_MINUTES, GH_ACTS, GH_API_ACTS, GH_CREATE_ACT, PAYLOAD_FILES,
+} from '../skills/decide/scripts/lib/payload.mjs';
 
-/** How long after `act` its payload counts as fresh. The walk runs the act right after approval. */
-export const FRESH_MINUTES = 60;
-/** Where decide.mjs act writes payloads (its main's default payloadRoot). */
-export const DEFAULT_PAYLOAD_ROOT = join(tmpdir(), 'ops-decide');
+export { DEFAULT_PAYLOAD_ROOT, FRESH_MINUTES, GH_ACTS };
 
 const HOW = 'Approve the item\'s card in /ops:decide, in a session the user is chatting in; its act step writes the payload this call must use.';
 const RAW_GH_WRITE = /\bgh(?:\.exe)?\b[\s\S]*\b(?:issue|pr|api)\b/i;
@@ -261,25 +262,22 @@ export function opsRepo(start) {
 }
 
 /**
- * The acts the walk runs through gh itself (ops:decide's one-tap lane). A `github-release` payload
- * is a page the user publishes, so it opens nothing here; nor does a payload without act.txt.
+ * Payload folders decide.mjs act wrote within FRESH_MINUTES for an act the walk runs through gh
+ * (GH_ACTS, ops:decide's one-tap lane). A github-release payload, or one without act.txt, opens nothing.
  */
-export const GH_ACTS = ['github-issue', 'github-pr'];
-
-/** Payload folders decide.mjs act wrote within FRESH_MINUTES for an act the walk runs through gh. */
 export function freshPayloads(root, now = new Date()) {
   if (!existsSync(root)) return [];
   const out = [];
   for (const name of readdirSync(root)) {
     const dir = join(root, name);
-    const repoFile = join(dir, 'repo.txt');
+    const repoFile = join(dir, PAYLOAD_FILES.repo);
     if (!existsSync(repoFile)) continue;
     const age = now.getTime() - statSync(repoFile).mtimeMs;
     if (age < 0 || age > FRESH_MINUTES * 60_000) continue;
     const read = (f) => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), 'utf8').trim() : null);
-    const act = read('act.txt');
+    const act = read(PAYLOAD_FILES.act);
     if (!GH_ACTS.includes(act)) continue;
-    out.push({ dir, act, repo: read('repo.txt'), subject: read('subject.txt') });
+    out.push({ dir, act, repo: read(PAYLOAD_FILES.repo), subject: read(PAYLOAD_FILES.subject) });
   }
   return out;
 }
@@ -291,27 +289,25 @@ export function normPath(p, platform = process.platform) {
   return s.replace(/\/+$/, '');
 }
 
-/** Which payload act a create needs: an issue only from a github-issue payload, a pull request only from a github-pr one. */
-const CREATE_ACT = { issue: 'github-issue', pr: 'github-pr' };
-
+/** A create matches only the payload of its own act (GH_CREATE_ACT): an issue a github-issue payload, a pull request a github-pr one. */
 function createMatches(group, args, payload, platform) {
-  if (payload.act !== CREATE_ACT[group]) return false;
+  if (payload.act !== GH_CREATE_ACT[group]) return false;
   const repo = flagValues(args, ['--repo', '-R']).at(-1);
   if (!repo || repo.toLowerCase() !== payload.repo.toLowerCase()) return false;
   if (flagValues(args, ['--body', '-b']).length) return false;
   const bodyFile = flagValues(args, ['--body-file', '-F']).at(-1);
-  const wanted = `${normPath(payload.dir, platform)}/body.txt`;
+  const wanted = `${normPath(payload.dir, platform)}/${PAYLOAD_FILES.body}`;
   if (!bodyFile || normPath(bodyFile, platform) !== wanted) return false;
   const title = flagValues(args, ['--title', '-t']).at(-1);
   if (title === undefined || payload.subject === null) return false;
   // A title the shell substitutes must read subject.txt from the payload folder; any other is compared as written.
-  if (title.includes(EXPANDS)) return normPath(plain(title), platform).includes(`${normPath(payload.dir, platform)}/subject.txt`);
+  if (title.includes(EXPANDS)) return normPath(plain(title), platform).includes(`${normPath(payload.dir, platform)}/${PAYLOAD_FILES.subject}`);
   return title.trim() === payload.subject;
 }
 
-/** A gh api write belongs to a curated-list pull request: only a github-pr payload's repository, or the user's fork of it. */
+/** A gh api write belongs to a curated-list pull request: only a GH_API_ACTS payload's repository, or the user's fork of it. */
 function apiMatches(endpoint, payload) {
-  if (payload.act !== 'github-pr') return false;
+  if (!GH_API_ACTS.includes(payload.act)) return false;
   const m = /^\/?repos\/[^/]+\/([^/?]+)/i.exec(endpoint);
   return Boolean(m) && m[1].toLowerCase() === payload.repo.split('/').pop().toLowerCase();
 }
@@ -347,17 +343,15 @@ export function guard(input, { env = process.env, payloadRoot = DEFAULT_PAYLOAD_
       : payloads.some((p) => apiMatches(what.endpoint, p));
     if (!ok) {
       const detail = what.kind === 'create'
-        ? `gh ${what.group} create must name --repo, --title and --body-file exactly as a ${CREATE_ACT[what.group]} payload from the last ${FRESH_MINUTES} minutes holds them (repo.txt, subject.txt, body.txt)`
-        : `gh api may write only under repos/<owner>/<name> of the repository a github-pr payload from the last ${FRESH_MINUTES} minutes names`;
+        ? `gh ${what.group} create must name --repo, --title and --body-file exactly as a ${GH_CREATE_ACT[what.group]} payload from the last ${FRESH_MINUTES} minutes holds them (${PAYLOAD_FILES.repo}, ${PAYLOAD_FILES.subject}, ${PAYLOAD_FILES.body})`
+        : `gh api may write only under repos/<owner>/<name> of the repository a ${GH_API_ACTS.join(' or ')} payload from the last ${FRESH_MINUTES} minutes names`;
       return { block: true, reason: `Ops outbox guard: no approved payload matches this call; ${detail}. ${HOW}` };
     }
   }
   return { block: false };
 }
 
-/** The real path of a file, case folded, so a symlink or junction in the plugin path still matches import.meta.url. */
-const realKey = (p) => { try { return realpathSync(resolve(p)).toLowerCase(); } catch { return resolve(p).toLowerCase(); } };
-if (process.argv[1] && realKey(process.argv[1]) === realKey(fileURLToPath(import.meta.url))) {
+if (isEntryPoint(import.meta.url)) {
   let raw = '';
   process.stdin.setEncoding('utf8');
   process.stdin.on('data', (chunk) => { raw += chunk; });

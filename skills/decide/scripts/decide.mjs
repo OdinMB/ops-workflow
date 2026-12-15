@@ -3,9 +3,10 @@
 // (card) and, for an approved outbox item, its payload (act), refusing what the format, the
 // registry, the channels page or HALT forbid. Zero dependencies; tests in decide.test.mjs.
 import { existsSync, readdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isEntryPoint } from './lib/entry.mjs';
+import { DEFAULT_PAYLOAD_ROOT } from './lib/payload.mjs';
 import { checkItem, listOf, readItem } from './lib/item.mjs';
 import { alsoQueuedFor, lastContactWith, loadProject } from './lib/project.mjs';
 import { gateOutbox } from './lib/gate.mjs';
@@ -158,7 +159,7 @@ function act(args, context) {
 }
 
 /** Runs one command. Returns the exit code and what to print; tests pass their own registry, clock and payload folder. */
-export function main(argv, { registryPath = DEFAULT_REGISTRY, now = new Date(), payloadRoot = join(tmpdir(), 'ops-decide') } = {}) {
+export function main(argv, { registryPath = DEFAULT_REGISTRY, now = new Date(), payloadRoot = DEFAULT_PAYLOAD_ROOT } = {}) {
   const [command, ...rest] = argv;
   const context = { registryPath, now, payloadRoot };
   try {
@@ -172,8 +173,7 @@ export function main(argv, { registryPath = DEFAULT_REGISTRY, now = new Date(), 
   }
 }
 
-const invoked = process.argv[1] ? resolve(process.argv[1]).toLowerCase() : '';
-if (invoked === fileURLToPath(import.meta.url).toLowerCase()) {
+if (isEntryPoint(import.meta.url)) {
   let result;
   try {
     result = main(process.argv.slice(2));

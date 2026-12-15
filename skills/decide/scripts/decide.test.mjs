@@ -1,7 +1,10 @@
 // Tests for decide.mjs. Run with `node --test "skills/decide/scripts/*.test.mjs"` from the plugin's root.
 import { test, describe, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import {
+  cpSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, symlinkSync, unlinkSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,7 +12,14 @@ import {
   main, readItem, checkItem, orderItems, outgoingHash, buildLinks, applyListEntry,
 } from './decide.mjs';
 import { parseRegistry, parseTables } from './lib/project.mjs';
-import { ACTS_BY_LANE } from './lib/acts.mjs';
+import { ACT_TABLE, ACTS_BY_LANE, ONE_TAP_ACTS } from './lib/acts.mjs';
+import { effectiveCeiling, staleFrom } from './lib/gate.mjs';
+import { DEFAULT_PAYLOAD_ROOT, FRESH_MINUTES, GH_ACTS, PAYLOAD_FILES } from './lib/payload.mjs';
+import { isEntryPoint } from './lib/entry.mjs';
+import { guard } from '../../../hooks/outbox-guard.mjs';
+
+/** How long before a shipped registry row goes stale its test starts failing, for the maintainer to re-date it. */
+const REFRESH_WARNING_DAYS = 42;
 
 const here = dirname(fileURLToPath(import.meta.url));
 const registryPath = join(here, 'fixtures', 'registry.md');
@@ -156,6 +166,24 @@ describe('common format', () => {
 
   test('refuses an email-like string in the frontmatter', () => {
     assert.match(checked(question('2026-11-23_x', { blocks: 'reply to jane@example.org' })).join('\n'), /email/);
+  });
+
+  test('refuses an overlong frontmatter line at once, without scanning it', () => {
+    const long = 'a'.repeat(80_000);
+    const started = Date.now();
+    const errors = checked(outbox('2026-11-23_x', { goal: long, target: `https://${long} x`, link: `https://${long} x` })).join('\n');
+    assert.ok(Date.now() - started < 1000, `took ${Date.now() - started} ms`);
+    assert.match(errors, /frontmatter line goal is longer than \d+ characters/);
+    assert.match(errors, /frontmatter line target is longer/);
+  });
+
+  test('a long value under the limit is still checked, and quickly', () => {
+    const long = 'a'.repeat(1_900);
+    const started = Date.now();
+    const errors = checked(outbox('2026-11-23_x', { goal: long, target: `https://${long} x` })).join('\n');
+    assert.ok(Date.now() - started < 1000, `took ${Date.now() - started} ms`);
+    assert.match(errors, /target must be an https URL/);
+    assert.doesNotMatch(errors, /goal/);
   });
 
   test('refuses a missing ## What or ## Why', () => {
@@ -566,8 +594,19 @@ describe('lane gate', () => {
     assert.match(refusal(outbox(ID, { lane: 'sideways' })), /lane/);
   });
 
-  test('a registry row checked more than 183 days ago caps at research', () => {
-    assert.match(refusal(outbox(ID, { channel: 'old-channel' })), /183|research/);
+  test('a registry row checked more than 183 days ago caps at research, and the refusal says how to recover', () => {
+    const out = refusal(outbox(ID, { channel: 'old-channel' }));
+    assert.match(out, /checked on \d{4}-\d{2}-\d{2}, more than 183 days ago, so it is capped at research/);
+    assert.match(out, /\/plugin update/);
+    assert.match(out, /research lane/);
+  });
+
+  test('a row goes stale the day after its checked date plus STALE_DAYS', () => {
+    const row = { checked: '2026-01-01', ceiling: 'one-tap' };
+    const page = { lane: 'one-tap' };
+    assert.equal(staleFrom('2026-01-01').toISOString(), '2026-07-03T00:00:00.000Z');
+    assert.equal(effectiveCeiling(row, page, new Date('2026-07-03T00:00:00Z')).stale, false);
+    assert.equal(effectiveCeiling(row, page, new Date('2026-07-03T00:00:01Z')).stale, true);
   });
 
   test('allows each act only in its lane', () => {
@@ -641,6 +680,14 @@ describe('act table', () => {
     const coded = Object.fromEntries(Object.entries(ACTS_BY_LANE).map(([lane, acts]) => [lane, [...acts].sort()]));
     assert.deepEqual(documented, coded);
   });
+
+  test('every one-tap act names the gh create it opens, each a different one', () => {
+    const groups = ONE_TAP_ACTS.map((act) => ACT_TABLE[act].ghCreate);
+    assert.ok(groups.every((g) => g === 'issue' || g === 'pr'), groups.join(', '));
+    assert.equal(new Set(groups).size, groups.length);
+    assert.deepEqual(GH_ACTS, ONE_TAP_ACTS);
+    assert.ok(!GH_ACTS.includes('github-release'), 'a release payload opens nothing');
+  });
 });
 
 describe('registry parsing', () => {
@@ -650,6 +697,17 @@ describe('registry parsing', () => {
     assert.deepEqual([...shipped.errors.values()], []);
     assert.ok(shipped.rows.size > 0);
     assert.deepEqual([...shipped.disclosureLines.keys()].sort(), ['ai', 'involvement']);
+  });
+
+  test(`the plugin's own registry stays fresh for at least ${REFRESH_WARNING_DAYS} more days`, () => {
+    // Fails on the real clock, weeks before a shipped row caps its channel at research in every
+    // installed copy: re-read the row's source, update its checked date, and ship the plugin.
+    const shipped = parseRegistry(readFileSync(join(here, '..', 'references', 'registry.md'), 'utf8'));
+    const oldest = [...shipped.rows.values()].map((r) => r.checked).sort()[0];
+    const caps = staleFrom(oldest);
+    const warnFrom = new Date(caps.getTime() - REFRESH_WARNING_DAYS * 86_400_000);
+    assert.ok(new Date() < warnFrom, `references/registry.md has rows checked on ${oldest}, which cap their channels at `
+      + `research after ${caps.toISOString().slice(0, 10)}: re-read their sources, update the checked dates, and release the plugin`);
   });
 
   test('a malformed row refuses its channel, naming the row, and other rows still work', () => {
@@ -862,5 +920,97 @@ describe('email', () => {
   test('refuses an email item whose to is not a page to resolve the address from', () => {
     assert.match(checked(emailItem('2026-11-23_x', { to: 'the editor' })).join('\n'), /to/);
     assert.match(checked(outbox('2026-11-23_x', { to: 'resolve at card: https://x.example.org' })).join('\n'), /to/);
+  });
+});
+
+describe('payload contract with the outbox guard', () => {
+  // decide.mjs act writes the payload; hooks/outbox-guard.mjs reads it. Each side's own tests use
+  // their own idea of the other, so these run a real act and pass walk.md's gh calls to the guard.
+  const fwd = (p) => p.replace(/\\/g, '/');
+  const approve = (text, opts = {}, { id = ID, root } = {}) => {
+    const { td, path } = only(id, text);
+    const ctx = root === undefined ? {} : { payloadRoot: root };
+    const h = hashOf(run(['card', path], ctx).out);
+    const extra = opts.baseFile ? ['--base-file', opts.baseFile(td)] : [];
+    const r = run(['act', path, h, ...extra], ctx);
+    assert.equal(r.code, 0, r.out);
+    const dir = /^payload: (.+)$/m.exec(r.out)[1];
+    const read = (name) => readFileSync(join(dir, PAYLOAD_FILES[name]), 'utf8');
+    return { td, dir, read };
+  };
+  const allows = (td, command, options = { payloadRoot }) => {
+    const verdict = guard({ tool_name: 'Bash', tool_input: { command }, cwd: dirname(td) }, { env: {}, ...options });
+    return verdict.block ? verdict.reason : true;
+  };
+  const issueItem = (id) => outbox(id, {
+    channel: 'github-own-issue', lane: 'one-tap', act: 'github-issue', target: 'me/proj',
+  }, { Text: 'Track the launch: {link}' });
+
+  test('an approved issue passes the guard as walk.md writes the gh call, and nothing else does', () => {
+    const { td, dir, read } = approve(issueItem(ID));
+    const body = `"${fwd(dir)}/${PAYLOAD_FILES.body}"`;
+    assert.equal(allows(td, `gh issue create --repo ${read('repo')} --title "$(cat ${fwd(dir)}/${PAYLOAD_FILES.subject})" --body-file ${body}`), true);
+    assert.equal(allows(td, `gh issue create --repo ${read('repo')} --title "${read('subject')}" --body-file ${body}`), true);
+    assert.notEqual(allows(td, `gh issue create --repo ${read('repo')} --title "Something else" --body-file ${body}`), true);
+    assert.notEqual(allows(td, `gh pr create --repo ${read('repo')} --title "${read('subject')}" --body-file ${body}`), true);
+    assert.notEqual(allows(td, 'gh api -X POST repos/me/proj/issues -f title=x'), true);
+  });
+
+  test('an approved curated-list pull request passes its fork, branch, file and pull request calls', () => {
+    const baseFile = (td) => {
+      const base = join(td, 'base.md');
+      writeFileSync(base, '# List\n\n- [Alpha](https://alpha.example) - First.\n');
+      return base;
+    };
+    const { td, dir, read } = approve(prItem(ID), { baseFile });
+    const [, name] = read('repo').split('/');
+    assert.equal(allows(td, `gh repo fork ${read('repo')} --clone=false`), true);
+    assert.equal(allows(td, `gh api -X POST repos/my-login/${name}/git/refs -f ref=refs/heads/add-entry -f sha=abc`), true);
+    assert.equal(allows(td, `gh api -X PUT "repos/my-login/${name}/contents/${read('path')}" -f branch=add-entry -f sha=def -f content="$(base64 -w0 ${fwd(dir)}/${PAYLOAD_FILES.content})"`), true);
+    assert.equal(allows(td, `gh pr create --repo ${read('repo')} --head my-login:add-entry --title "${read('subject')}" --body-file "${fwd(dir)}/${PAYLOAD_FILES.body}"`), true);
+    assert.notEqual(allows(td, `gh issue create --repo ${read('repo')} --title "${read('subject')}" --body-file "${fwd(dir)}/${PAYLOAD_FILES.body}"`), true);
+  });
+
+  test('with neither side told where payloads go, the guard finds what act wrote', () => {
+    const id = `2026-11-23_contract-${process.pid}`;
+    const { td, dir, read } = approve(issueItem(id), {}, { id, root: DEFAULT_PAYLOAD_ROOT });
+    try {
+      assert.equal(fwd(dirname(dir)), fwd(DEFAULT_PAYLOAD_ROOT));
+      const command = `gh issue create --repo ${read('repo')} --title "${read('subject')}" --body-file "${fwd(dir)}/${PAYLOAD_FILES.body}"`;
+      assert.equal(allows(td, command, {}), true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test(`walk.md states the guard's freshness window, ${FRESH_MINUTES} minutes`, () => {
+    const walk = readFileSync(join(here, '..', 'references', 'walk.md'), 'utf8');
+    assert.match(walk, new RegExp(`from the last ${FRESH_MINUTES} minutes`));
+  });
+});
+
+describe('entry point', () => {
+  test('run through a junction or symlinked folder, the script still runs its command', () => {
+    const base = mkdtempSync(join(tmpdir(), 'decide-link-'));
+    const copy = join(base, 'copy');
+    cpSync(here, copy, { recursive: true });
+    const link = join(base, 'link');
+    symlinkSync(copy, link, 'junction');
+    try {
+      const td = project();
+      const r = spawnSync(process.execPath, [join(link, 'decide.mjs'), 'list', td], { encoding: 'utf8' });
+      assert.equal(r.status, 0, r.stderr);
+      assert.match(r.stdout, /nothing waits for a decision/);
+    } finally {
+      unlinkSync(link);
+    }
+  });
+
+  test('isEntryPoint compares real paths, and is false without a script', () => {
+    const self = fileURLToPath(import.meta.url);
+    assert.equal(isEntryPoint(import.meta.url, self), true);
+    assert.equal(isEntryPoint(import.meta.url, join(here, 'decide.mjs')), false);
+    assert.equal(isEntryPoint(import.meta.url, null), false);
+    assert.equal(isEntryPoint(import.meta.url, ''), false);
   });
 });

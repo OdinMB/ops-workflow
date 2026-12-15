@@ -25,7 +25,11 @@ const STAMP_KEYS = ['created', 'expires', 'answered', 'approved'];
 const LEFT_WORDS = ['account', 'login', 'payment'];
 const NEVER_FILL = ['terms', 'consent', 'privacy', 'newsletter', 'marketing', 'password', 'payment', 'card'];
 const ID_PATTERN = /^\d{4}-\d{2}-\d{2}_[a-z0-9-]+$/;
-const EMAIL_LIKE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
+// The lookbehind starts a match only where a run of address characters starts, so a long run
+// without @ is scanned once, not once from each of its characters.
+const EMAIL_LIKE = /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
+/** A frontmatter line longer than this is refused unread: every value fits on one short line. */
+export const MAX_FRONTMATTER_LINE = 2000;
 const OPTION_LINE = /^- \*\*(.+?)\*\*: buys (.+?); costs (.+)$/;
 const REPO_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 export const LINK_PLACEHOLDER = '{link}';
@@ -78,6 +82,11 @@ export function parseItem(raw, path) {
     } else {
       for (const line of lines.slice(1, end)) {
         if (line.trim() === '') continue;
+        if (line.length > MAX_FRONTMATTER_LINE) {
+          const key = /^([a-z][a-z0-9-]*):/.exec(line)?.[1] ?? `"${line.slice(0, 40)}…"`;
+          errors.push(`frontmatter line ${key} is longer than ${MAX_FRONTMATTER_LINE} characters; every value fits on one short line`);
+          continue;
+        }
         const m = /^([a-z][a-z0-9-]*):(?: (.*))?$/.exec(line);
         if (!m) {
           errors.push(`frontmatter line "${line.trim()}" is not one "key: value" line (multi-line or malformed)`);
@@ -281,10 +290,12 @@ function checkQuestionFormat(item) {
   return errors;
 }
 
+// A host, then nothing or a path, query or fragment, with no whitespace anywhere. The host and the
+// rest cannot overlap, so a long value fails in one pass.
 function isHttpsUrl(value) {
-  return /^https:\/\/[^\s/?#]+[^\s]*$/.test(value);
+  return /^https:\/\/[^\s/?#]+(?:[/?#]\S*)?$/.test(value);
 }
 
 function isHttpUrl(value) {
-  return /^https?:\/\/[^\s/?#]+[^\s]*$/.test(value);
+  return /^https?:\/\/[^\s/?#]+(?:[/?#]\S*)?$/.test(value);
 }

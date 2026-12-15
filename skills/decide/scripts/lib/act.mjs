@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GITHUB_ACTS } from './acts.mjs';
 import { formatStamp } from './item.mjs';
+import { PAYLOAD_FILES as FILE } from './payload.mjs';
 
 /** Inserts `entry` below the one line equal to `after` (a trailing CR ignored), keeping the file's line ending. */
 export function applyListEntry(base, after, entry) {
@@ -21,31 +22,31 @@ export function applyListEntry(base, after, entry) {
   return lines.join('\n');
 }
 
-/** The payload files of an approved item, by file name. */
+/** The payload files of an approved item, by file name (payload.mjs names them). */
 export function buildAct(item, built, { baseFile } = {}) {
   const f = item.fields;
   const files = {};
-  if (built.subject) files['subject.txt'] = built.subject;
-  if (built.text) files['body.txt'] = built.text;
+  if (built.subject) files[FILE.subject] = built.subject;
+  if (built.text) files[FILE.body] = built.text;
   if (f.act === 'email') {
-    files['url.txt'] = built.gmail;
-    files['mailto.txt'] = built.mailto;
+    files[FILE.url] = built.gmail;
+    files[FILE.mailto] = built.mailto;
   } else if (f.act === 'form') {
-    files['fields.json'] = `${JSON.stringify(Object.fromEntries(built.form.map(({ name, value }) => [name, value])), null, 2)}\n`;
-    files['url.txt'] = f.target;
+    files[FILE.fields] = `${JSON.stringify(Object.fromEntries(built.form.map(({ name, value }) => [name, value])), null, 2)}\n`;
+    files[FILE.url] = f.target;
   } else if (built.actUrl) {
-    files['url.txt'] = built.actUrl;
+    files[FILE.url] = built.actUrl;
   }
   if (GITHUB_ACTS.includes(f.act)) {
-    files['repo.txt'] = f.target;
+    files[FILE.repo] = f.target;
     // The plugin's outbox guard (hooks/outbox-guard.mjs) lets a gh call through only for the act it belongs to.
-    files['act.txt'] = f.act;
+    files[FILE.act] = f.act;
   }
   if (f.act === 'github-pr') {
     // Only the built (hashed) values: built.form holds every field of the item, {link} filled in.
     const value = (name) => built.form.find((x) => x.name.toLowerCase() === name)?.value;
-    files['content.txt'] = applyListEntry(readFileSync(baseFile, 'utf8'), value('after'), value('entry'));
-    files['path.txt'] = value('path');
+    files[FILE.content] = applyListEntry(readFileSync(baseFile, 'utf8'), value('after'), value('entry'));
+    files[FILE.path] = value('path');
   }
   return files;
 }
