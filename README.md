@@ -214,7 +214,7 @@ The autonomous commands (`/ops:get-to-work`, `/ops:batch-execute`) run for exten
 - Git commands (commits name their paths: `git add -- <paths>`, then `git commit -m "…" -- <paths>`): `Bash(git add *)`, `Bash(git status *)`, `Bash(git log *)`, `Bash(git diff *)`, `Bash(git branch *)`, `Bash(git commit *)`
 - Web access: `WebSearch`, `WebFetch`
 - Skill invocation: `Skill(execute)`, etc.
-- The to-decide script: `Bash(node <plugin folder>/skills/decide/scripts/decide.mjs *)`, with the plugin's folder written out in full (`claude plugin list` shows it), so the rule's only star is the trailing one
+- The to-decide script: the `decide` skill approves `node "<its folder>/scripts/decide.mjs" …` itself while it runs (its `allowed-tools`). For the agents that preload it, and for later turns of a session, add `Bash(node "<plugin folder>/skills/decide/scripts/decide.mjs" *)`, quotes included, with the plugin's folder written out in full (`claude plugin list` shows it), so the rule's only star is the trailing one
 
 Outside auto mode, pushing a to-decide commit prompts unless your allow list covers it; a refused prompt leaves the commit waiting for the next push.
 

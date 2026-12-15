@@ -1,6 +1,6 @@
 # Going through what's to decide
 
-The user's review of one project's queue, in a session they are watching, in that project's ops repo. `<script>` below is `node <folder>/scripts/decide.mjs`, `<folder>` being this skill's folder (`SKILL.md`, "Where the files are"). Speak in plain words throughout: the user decides at the level of what goes out and what the project does, never of files or keys.
+The user's review of one project's queue, in a session they are watching, in that project's ops repo. `<script>` below is `node "<folder>/scripts/decide.mjs"`, `<folder>` being this skill's folder as `SKILL.md` gives it ("Where the files are"), quotes included so the skill's `allowed-tools` matches. Speak in plain words throughout: the user decides at the level of what goes out and what the project does, never of files or keys.
 
 ## 1. Gate
 
