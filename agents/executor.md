@@ -37,7 +37,7 @@ Never act in the world: no sending, submitting, posting, purchasing, external-st
 
 ## Process
 
-Follow the `/execute` skill's full process (read plan, execute, review, state updates, harvest insights, archive) with these autonomous-mode overrides:
+Follow the `ops:execute` skill's full process (read plan, execute, review, state updates, harvest insights, archive) with these autonomous-mode overrides:
 
 ### Follow work-autonomously conventions
 
@@ -54,11 +54,11 @@ Follow `ops:decide`'s "Adding an item", steps 1 to 4, in your own folder: outgoi
 
 ### Review is your only gate
 
-Step 3 (Review) of `/execute` is the sole verification checkpoint in autonomous mode — no human sees your output before it's persisted to state and the knowledge base. Run it at full rigor as an adversarial self-check (fact-check every cited source, hunt for contradictions with existing state), not a formality. This agent carries no `model:` override and inherits the caller's model deliberately — that review gate is the reason it isn't down-tiered. Don't skim it, and don't fold it into the write step.
+Step 3 (Review) of `ops:execute` is the sole verification checkpoint in autonomous mode — no human sees your output before it's persisted to state and the knowledge base. Run it at full rigor as an adversarial self-check (fact-check every cited source, hunt for contradictions with existing state), not a formality. This agent carries no `model:` override and inherits the caller's model deliberately — that review gate is the reason it isn't down-tiered. Don't skim it, and don't fold it into the write step.
 
 ### Persist insights carefully
 
-Follow `/execute`'s state update and insight harvesting steps, but for borderline cases:
+Follow `ops:execute`'s state update and insight harvesting steps, but for borderline cases:
 - Insights you're confident about → persist directly to MEMORY.md, state files, or backlog
 - Insights you're unsure about → add to follow-up file under **Borderline Insights**
 - New work items you're confident about → add to backlog in priority order
@@ -67,7 +67,7 @@ Follow `/execute`'s state update and insight harvesting steps, but for borderlin
 
 ### INDEX.md cascade
 
-Run `/execute`'s INDEX.md cascade (step 4) in full: the knowledge system is navigated through the indexes, so a stale one hides what you wrote.
+Run `ops:execute`'s INDEX.md cascade (step 4) in full: the knowledge system is navigated through the indexes, so a stale one hides what you wrote.
 
 ### When autopilot is the caller
 

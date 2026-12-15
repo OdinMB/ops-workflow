@@ -17,7 +17,7 @@ Read only the high-level INDEX files first. Be selective about drilling into det
 2. **`state/INDEX.md`** — Area names and status summaries.
 3. **`backlog/INDEX.md`** — Priorities and item titles.
 4. **`plans/completed/INDEX.md`** — Recently finished plans, for momentum.
-5. **Active plans** — Glob `plans/*.md` and skip `INDEX.md`. Every other file directly under `plans/` is an active plan, except an autopilot cycle record (`*autopilot-cycle*`), which item 6 reads. `plans/INDEX.md` deliberately lists none of them, so it can't tell you what's in flight.
+5. **Active plans** — Glob `plans/*.md` and skip `INDEX.md`. Every other file directly under `plans/` is an active plan, except an autopilot cycle record (`*autopilot-cycle*`), which item 6 reads, and a run's own files, which are not plans either: `*_get-to-work-followup.md`, `*_get-to-work-summary.md`, `/ops:find-all`'s `YYYY-MM-DD_survey.md` and an agent's `*-agent-notes.md`. `plans/INDEX.md` deliberately lists none of them, so it can't tell you what's in flight.
 6. **Autopilot** — if the repo's CLAUDE.md has an `## Autopilot` section: `state/autopilot.md`, for what autopilot waits on the user for, and its latest cycle record, `plans/YYYY-MM-DD_autopilot-cycle*.md` (or in `plans/completed/` once the user has decided what it offered), for what autopilot built, offered and ranked next across both repositories. Code work lives in the code repo's backlog, and the cycle record is where this repo sees it — unless the section tells autopilot to keep code items in this repo's backlog too: then a backlog item marked `(code item)` is autopilot's to build, never ops work, and you recommend it as such. Entries in `backlog/ideas.md` are ideas autopilot has yet to route to a repository: never recommend them as ops work; at most mention how many wait.
 
 7. **Answers waiting to be applied** — Grep the repo for `ASKED (decide `. For each marker's id, Grep `to-decide/archive/<id>.md` for `^state: (answered|dropped)`; each one found is ready work, "apply the answer in <file>".
@@ -70,13 +70,13 @@ Example (do NOT copy these rows — derive your own from the actual state files)
 ```
 | Area | Status | Detail |
 |------|--------|--------|
-| Audience | <emoji> <one-line summary> | <key number or trend> |
-| └ Social | <emoji> <one-line summary> | <only if noteworthy right now> |
-| Platform | <emoji> <one-line summary> | <what's new or notable> |
-| Handover | <emoji> <one-line summary> | <next milestone> |
+| Audience | <status> <one-line summary> | <key number or trend> |
+| └ Social | <status> <one-line summary> | <only if noteworthy right now> |
+| Platform | <status> <one-line summary> | <what's new or notable> |
+| Handover | <status> <one-line summary> | <next milestone> |
 ```
 
-Use these status emojis:
+Use these status markers:
 - `>>` = strong momentum, active progress
 - `>` = moving, some progress
 - `~` = stable, no change

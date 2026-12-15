@@ -1,6 +1,6 @@
 ---
 name: execute
-description: Execute an approved ops plan — research, write, review, update state, archive. Use after /plan approval. Not for code.
+description: Execute an approved ops plan — research, write, review, update state, archive. Use after ops:plan approval. Not for code.
 argument-hint: <path to plan file>
 ---
 

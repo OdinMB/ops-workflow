@@ -26,7 +26,7 @@ Read `plans/completed/INDEX.md`. Identify plans with date prefixes >= `$SINCE`. 
 
 #### b. Active Plans
 
-Glob `plans/*.md` and skip `INDEX.md` — every other file directly under `plans/` is an active plan (`plans/INDEX.md` deliberately lists none of them), except an autopilot cycle record (`*autopilot-cycle*`), which h reads. Note any that were created after `$SINCE` (check their date prefix or file modification context). These represent work that started but hasn't finished yet.
+Glob `plans/*.md` and skip `INDEX.md` — every other file directly under `plans/` is an active plan (`plans/INDEX.md` deliberately lists none of them), except an autopilot cycle record (`*autopilot-cycle*`), which h reads, and a run's own files, which are not plans either: `*_get-to-work-followup.md`, `*_get-to-work-summary.md`, `/ops:find-all`'s `YYYY-MM-DD_survey.md` and an agent's `*-agent-notes.md`. Note any that were created after `$SINCE` (check their date prefix or file modification context). These represent work that started but hasn't finished yet.
 
 #### c. Git History
 

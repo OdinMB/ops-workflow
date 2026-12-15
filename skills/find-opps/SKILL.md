@@ -7,11 +7,11 @@ description: Find new directions for an ops project — adjacent opportunities, 
 
 Identify **new directions of work** the project should explore — things that aren't already tracked, aren't obvious from the existing backlog, and that the project owner may not have thought to pursue yet. The output is backlog-ready items — this skill does NOT execute them.
 
-This is the outward-looking complement to `/find-tasks`, which finds work within existing paths. This skill looks beyond current plans to find new territory.
+This is the outward-looking complement to `ops:find-tasks`, which finds work within existing paths. This skill looks beyond current plans to find new territory.
 
 ## When to Use
 
-- When `/find-tasks` lenses 1-6 yield fewer than 2 new items (existing paths are well-mined)
+- When `ops:find-tasks` lenses 1-6 yield fewer than 2 new items (existing paths are well-mined)
 - When the user asks "what else should we be thinking about?"
 - Between major milestones when strategy should be reassessed
 - When the project feels stuck or stale
@@ -23,7 +23,7 @@ Before running this skill, you need the project overview already loaded (`charte
 1. `charter.md` — the goals, who the project is for, the audiences its goals target, and its non-goals (a repo set up before it existed keeps its goals in MEMORY.md); and `MEMORY.md` — project overview, constraints, and knowledge map
 2. `state/INDEX.md` → then every file listed in it
 3. `backlog/INDEX.md` → then every file and subfolder listed in it
-4. Active plans — glob `plans/*.md`, skip `INDEX.md`, and read the rest (`plans/INDEX.md` deliberately lists none of them), except an autopilot cycle record (`*autopilot-cycle*`), which is autopilot's record, not a plan
+4. Active plans — glob `plans/*.md`, skip `INDEX.md`, and read the rest (`plans/INDEX.md` deliberately lists none of them), except an autopilot cycle record (`*autopilot-cycle*`), which is autopilot's record, not a plan, and a run's own files, which are not plans either: `*_get-to-work-followup.md`, `*_get-to-work-summary.md`, `/ops:find-all`'s `YYYY-MM-DD_survey.md` and an agent's `*-agent-notes.md`
 5. `plans/completed/INDEX.md` — scan the 5 most recent completed plans
 6. `references/INDEX.md` — scan for existing research to avoid duplicating
 7. `references/discards.md`, if it exists — ideas already turned down, each with its reason and what would reopen it

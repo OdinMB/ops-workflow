@@ -60,6 +60,6 @@ _Fill in when completed._
 
    Decide artifact placement yourself using the Whole-File Test in `CLAUDE.md` and state where things will land in a clause — never ask which folder. Skip clarification if the task is absolutely straightforward. Update the plan file with the user's answers. Wait for approval before any work begins.
 
-4. **Do NOT execute the plan.** This skill only creates and proposes the plan. Execution happens via the `/execute` skill after the user approves.
+4. **Do NOT execute the plan.** This skill only creates and proposes the plan. Execution happens via the `ops:execute` skill after the user approves.
 
 5. **Scope check.** Plans in non-code repos must never include implementing code changes. This workflow produces content, research, specs, and briefs — not code. If a task involves building something in an app, the plan should cover producing the content/spec/brief that the user takes to the coding repo. If the repo's CLAUDE.md has an `## Autopilot` section, the plan for such code or product work also ends with an entry in `backlog/ideas.md` linking the spec, so autopilot routes it to a repository and weighs it against the charter.

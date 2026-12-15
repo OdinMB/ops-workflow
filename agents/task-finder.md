@@ -28,7 +28,7 @@ Before analyzing, gather the project overview. Read these files (skip any that d
 1. `charter.md` — the goals, who the project is for, and the audiences its goals target (a repo set up before it existed keeps its goals in MEMORY.md); and `MEMORY.md` — project overview and knowledge map
 2. `state/INDEX.md` → then every file listed in it
 3. `backlog/INDEX.md` → then every file and subfolder listed in it
-4. Active plans — glob `plans/*.md`, skip `INDEX.md`, and read the rest (`plans/INDEX.md` deliberately lists none of them), except an autopilot cycle record (`*autopilot-cycle*`), which is autopilot's record, not a plan
+4. Active plans — glob `plans/*.md`, skip `INDEX.md`, and read the rest (`plans/INDEX.md` deliberately lists none of them), except an autopilot cycle record (`*autopilot-cycle*`), which is autopilot's record, not a plan, and a run's own files, which are not plans either: `*_get-to-work-followup.md`, `*_get-to-work-summary.md`, `/ops:find-all`'s `YYYY-MM-DD_survey.md` and an agent's `*-agent-notes.md`
 5. `plans/completed/INDEX.md` — scan the 5 most recent completed plans
 6. `references/discards.md` — ideas already turned down, to check before proposing one
 
@@ -36,12 +36,12 @@ Build a mental model of: what the project is trying to achieve, where things sta
 
 ## Process
 
-Follow the `/find-tasks` skill's full process:
+Follow the `ops:find-tasks` skill's full process:
 
 1. **Scan** — examine the project through all applicable lenses (goal gaps, stale state, research opportunities, content & artifact gaps, follow-through, consistency & hygiene, new directions)
 2. **Filter** — remove items already tracked, too vague, entirely real-world actions, or trivial
 3. **Create backlog entries** — add new items to appropriate backlog files in priority order
-4. **Report** — return the Output block below. `/find-tasks` Step 4 describes a briefing written for a person; that isn't your audience. Your report goes to the calling agent, so the fields below govern instead.
+4. **Report** — return the Output block below. `ops:find-tasks` Step 4 describes a briefing written for a person; that isn't your audience. Your report goes to the calling agent, so the fields below govern instead.
 
 ### Lens 7 (New Directions)
 
@@ -52,11 +52,11 @@ When running standalone (not under `get-to-work`), briefly consider adjacent opp
 - Don't ask the user about scope or priorities — scan everything.
 - If you find backlog items that are already done, delete them (done items aren't backlog). If unsure whether something is truly done, note it in the follow-up file rather than leaving a stale entry.
 - Record uncertain new items in the follow-up file under **Suggested Follow-Up Work** rather than adding them directly to the backlog.
-- Where the repo's CLAUDE.md has an `## Autopilot` section, a product or code-feature item goes into `backlog/ideas.md`, as `/find-tasks` Step 3 says, and `state/autopilot.md` and `references/autopilot-policy.md` are never touched.
+- Where the repo's CLAUDE.md has an `## Autopilot` section, a product or code-feature item goes into `backlog/ideas.md`, as `ops:find-tasks` Step 3 says, and `state/autopilot.md` and `references/autopilot-policy.md` are never touched.
 
 ### Discovery mode
 
-If the caller says this is a discovery scan and gives you no follow-up file (`/find-all` and autopilot do this), the repo is not yours to touch: add nothing to the backlog, delete nothing from it, and write no files. Return every item inline instead — the same fields you would have written into a backlog entry (what, why, effort), plus the backlog file it would belong in (`backlog/ideas.md`, for a product or code-feature item where the CLAUDE.md has an `## Autopilot` section) — and let the caller decide what to persist. Report completed-looking backlog items as findings too, rather than deleting them. In this mode the Output block's `Items added to backlog` line reports items *found*; say so on the line.
+If the caller says this is a discovery scan and gives you no follow-up file (`/ops:find-all` and autopilot do this), the repo is not yours to touch: add nothing to the backlog, delete nothing from it, and write no files. Return every item inline instead — the same fields you would have written into a backlog entry (what, why, effort), plus the backlog file it would belong in (`backlog/ideas.md`, for a product or code-feature item where the CLAUDE.md has an `## Autopilot` section) — and let the caller decide what to persist. Report completed-looking backlog items as findings too, rather than deleting them. In this mode the Output block's `Items added to backlog` line reports items *found*; say so on the line.
 
 ### When autopilot is the caller
 

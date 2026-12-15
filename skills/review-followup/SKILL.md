@@ -65,7 +65,7 @@ Findings the agent wasn't sure were worth persisting. State each as a one-senten
 - **Keep it, project-wide** — most sessions need it
 - **Dismiss** — not worth keeping
 
-Pick the destination file yourself: project-wide rules go in `CLAUDE.md`, topic-specific ones in the matching `references/` or `state/` file, cross-project knowledge in `MEMORY.md`. Never ask which file — filing is your call.
+Pick the destination file yourself: project-wide rules go in `CLAUDE.md`, topic-specific ones in the matching `references/` or `state/` file, a general strategic learning about this project in `MEMORY.md`'s key learnings. Never ask which file — filing is your call. Knowledge that holds beyond this project is not filed here: offer it to the user as a line for their own global instructions.
 
 ### Suggested Follow-Up Work
 Potential new work items. For each:

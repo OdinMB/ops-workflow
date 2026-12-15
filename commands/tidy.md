@@ -76,7 +76,7 @@ Backlog items within each file should be ordered by priority (highest first). Ch
 
 ### 8. Plans Hygiene
 
-1. Check `plans/` for files that look completed (filled Outcome section, all checkboxes checked, or `Status: completed`) but haven't been moved to `plans/completed/`.
+1. Check `plans/` for files that look completed (filled Outcome section, all checkboxes checked, or `Status: completed`) but haven't been moved to `plans/completed/`. A run's own files are not plans and are left out: `*_get-to-work-followup.md`, `*_get-to-work-summary.md`, `/ops:find-all`'s `YYYY-MM-DD_survey.md` and an agent's `*-agent-notes.md`.
 2. Check `plans/completed/` for files missing date prefixes.
 
 ### 9. Subfolder Candidates

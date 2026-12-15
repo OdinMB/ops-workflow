@@ -47,7 +47,7 @@ Don't let insights live only in reference files where they'll be forgotten. The 
 
 ## Workflow
 
-Follow `/ops:handle` for all non-trivial tasks — it delegates to `/plan` for planning and `/execute` for execution.
+Follow `/ops:handle` for all non-trivial tasks — it delegates to `ops:plan` for planning and `ops:execute` for execution.
 
 ## Plans vs. Artifacts vs. References
 

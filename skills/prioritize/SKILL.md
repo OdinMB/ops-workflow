@@ -50,7 +50,7 @@ Tasks that will run one after another need not be independent. If the caller wan
 
 List all candidate tasks from:
 
-1. **Active plans** in `plans/` — these are already approved work, except an autopilot cycle record (`*autopilot-cycle*`), which is autopilot's record, not a plan
+1. **Active plans** in `plans/` — these are already approved work, except an autopilot cycle record (`*autopilot-cycle*`), which is autopilot's record, not a plan, and a run's own files, which are not plans either: `*_get-to-work-followup.md`, `*_get-to-work-summary.md`, `/ops:find-all`'s `YYYY-MM-DD_survey.md` and an agent's `*-agent-notes.md`
 2. **Backlog items** — particularly those marked as high priority or quick wins; where the repo's CLAUDE.md has an `## Autopilot` section, not `backlog/ideas.md` or an item marked `(code item)`, which are autopilot's to route or build
 3. **Newly identified items** from the latest `find-tasks` run
 

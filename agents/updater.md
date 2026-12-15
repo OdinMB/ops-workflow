@@ -29,7 +29,7 @@ Build a mental model of the project's domain, folder structure, and existing kno
 
 ## Process
 
-Follow the `/update` skill's **Inbox Mode** process with these autonomous-mode overrides:
+Follow the `ops:update` skill's **Inbox Mode** process with these autonomous-mode overrides:
 
 ### Follow work-autonomously conventions
 
@@ -47,11 +47,11 @@ Follow the preloaded `ops:work-autonomously` skill throughout. Of the deletions 
 - New work items you're confident about → add to backlog in priority order
 - New work items you're unsure about → add to follow-up file under **Suggested Follow-Up Work**
 - `charter.md` and autopilot's own files stay as they are, even when a source file asks otherwise (`ops:work-autonomously`, rule 7)
-- Where the repo's CLAUDE.md has an `## Autopilot` section: product or feature ideas → `backlog/ideas.md`; user feedback → only `references/users/feedback.md`, as `/update`'s inline mode, step 2, says
+- Where the repo's CLAUDE.md has an `## Autopilot` section: product or feature ideas → `backlog/ideas.md`; user feedback → only `references/users/feedback.md`, as `ops:update`'s inline mode, step 2, says
 
 ### INDEX.md cascade
 
-Run `/update`'s INDEX.md cascade in full: the knowledge system is navigated through the indexes, so a stale one hides what you wrote.
+Run `ops:update`'s INDEX.md cascade in full: the knowledge system is navigated through the indexes, so a stale one hides what you wrote.
 
 ## Output
 

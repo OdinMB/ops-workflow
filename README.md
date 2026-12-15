@@ -182,7 +182,7 @@ MIT
 
 ### Architecture
 
-Commands (listed above) are orchestrators built from composable skills (`/plan`, `/execute`, `prioritize`, etc.); some of those skills are typed as commands themselves (`/ops:update`, `/ops:decide`, `/ops:find-tasks`, `/ops:find-opps`), while `prioritize` and `work-autonomously` are internal helpers hidden from the `/` menu. `/ops:tidy`, `/ops:find-all`, `/ops:scaffold`, `/ops:get-to-work` and the batch commands run only when you type them. Autonomous commands delegate to **agents** — isolated sub-processes that run a skill, write outputs to files, and return only a concise summary to keep the orchestrator's context clean.
+Commands (listed above) are orchestrators built from composable skills (`ops:plan`, `ops:execute`, `prioritize`, etc.); some of those skills are typed as commands themselves (`/ops:update`, `/ops:decide`, `/ops:find-tasks`, `/ops:find-opps`), while `prioritize` and `work-autonomously` are internal helpers hidden from the `/` menu. `/ops:tidy`, `/ops:find-all`, `/ops:scaffold`, `/ops:get-to-work` and the batch commands run only when you type them. Autonomous commands delegate to **agents** — isolated sub-processes that run a skill, write outputs to files, and return only a concise summary to keep the orchestrator's context clean.
 
 ### The get-to-work Loop
 
@@ -198,7 +198,7 @@ Commands (listed above) are orchestrators built from composable skills (`/plan`,
       ↓
 [Cycle 2, 3, ...] until stopping conditions met
       ↓
-  /review-followup → walk through decisions with user
+  /ops:review-followup → walk through decisions with user
 ```
 
 ### Permissions and Autonomous Execution
