@@ -89,3 +89,12 @@ act, or if Claude Code changes the hook input's `agent_id`.
 - **Compare the `gh api` content with `content.txt`** — the contents API takes the file base64
   encoded in a field, often built by a command substitution the hook cannot evaluate; matching it
   reliably would need the walk to change its steps.
+
+## Amended
+
+- 2026-12-16, on Odin Mühlenbein's explicit confirmation in session: the hook entry sets
+  `"onFailure": "block"`, so a guard that cannot run (no `node`, a crash, the 10-second timeout)
+  refuses the matched call instead of letting it through unchecked. A sweep of this repository
+  found the gap: a non-blocking hook error lets the call proceed. Cost: on a machine without
+  `node`, or one too busy for the check to finish, every command the `Bash(*gh*)` filter matches is
+  refused until the guard can run.
