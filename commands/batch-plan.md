@@ -14,7 +14,7 @@ Follow the `ops:work-autonomously` skill throughout.
 - Create a follow-up file per the `ops:work-autonomously` skill.
 - At the start of the batch, pick a short slug-style **batch prefix** that names the theme of this batch (e.g. `music`, `q2-launch`, `donor-outreach`). Use the user's framing if they offered one; otherwise derive it from the tasks. Keep it lowercase, hyphenated, and brief.
 - Filenames of plans should reference the goal of the plan, with today's date and the batch+order prefix: `<batch>-<NN>-YYYY-MM-DD-<slug>.md` (e.g. `music-01-2026-04-19-launch-brief.md`). The batch prefix keeps multiple concurrent ordered batches in `plans/` from stepping on each other.
-- You can write plans in parallel if they don't directly relate to each other.
+- Planners may run in parallel, at most three at once, as **Planning** below says.
 - **Scope check**: Plans must never include implementing changes in app codebases. This workflow produces content, research, specs, and briefs — not code. If the repo's CLAUDE.md has an `## Autopilot` section, a plan for code or product work also ends with an entry in `backlog/ideas.md` linking its spec, so autopilot routes it to a repository and weighs it against the charter.
 
 # Triage
@@ -46,19 +46,19 @@ If no trivial tasks are present, don't create the file.
 
 # Planning
 
-For each **needs-plan** task, spawn a planner with `subagent_type: "ops:planner"` and this prompt:
+For each **needs-plan** task, spawn a planner with `subagent_type: "ops:planner"` and this prompt, giving it a notes file of its own in place of the shared follow-up file:
 
 ```
 Task description: <the task or idea to plan>
-Follow-up file path: <path to the follow-up file>
+Follow-up file path: plans/<batch>-<NN>-agent-notes.md
 Plan file path: plans/<batch>-<NN>-YYYY-MM-DD-<slug>.md
 ```
 
-After each planner agent completes, review its summary. If it recorded decisions or questions in the follow-up file, note them for the review phase.
+Planners share this folder, so each writes only its own plan file, its own notes file and its own question items; no planner writes the follow-up file. Create each notes file before spawning its planner, with the follow-up file's section headings. Run planners for tasks that don't directly relate to each other in parallel, **at most three at once**; start the next as one returns. Run a planner whose task builds on another task's plan after that plan exists.
+
+After each planner returns, review its summary, then fold its notes file into the follow-up file, section by section, and delete the notes file (`ops:work-autonomously` allows that deletion). Only this session writes the follow-up file.
 
 Once all planners have returned, load `ops:decide` with the Skill tool and do its "Adding an item" step 5 for the question items they wrote (their `Decide items:` lines): one commit touching only `to-decide/`, landed as that skill's "Landing to-decide items" says for the branch this session is on. Nothing else of this batch is committed.
-
-You can spawn multiple planner agents in parallel if the tasks don't directly relate to each other.
 
 # Review
 

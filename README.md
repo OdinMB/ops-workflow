@@ -146,7 +146,7 @@ The marketplace registers as `ops-workflow`, so the plugin's id is `ops@ops-work
 | Command                | What It Does                                                                                                     |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `/ops:get-to-work`     | Fully autonomous loop: find work → prioritize → execute → repeat. Step away and come back to a follow-up review. |
-| `/ops:batch-plan`      | Write multiple plans in parallel without interruption.                                                           |
+| `/ops:batch-plan`      | Write multiple plans without interruption, up to three at a time.                                                |
 | `/ops:batch-execute`   | Execute multiple approved plans sequentially without interruption.                                               |
 | `/ops:batch-handle`    | Plan and then execute a batch of tasks in one run, with a single review at the end.                              |
 | `/ops:review-followup` | Walk through decisions Claude made during autonomous runs.                                                       |
@@ -165,7 +165,7 @@ All autonomous commands enforce these rules:
 
 - **No real-world actions** — never sends emails, submits forms, posts to social media, or calls external APIs. The one exception is yours: in `/ops:decide`, with you in the session, your approval of an outgoing step's card runs that exact content once, and even then an email is only a link you send and a form is only filled, never submitted
 - **Only listed deletions** — processed `.update/` inbox files, a batch's finished direct-tasks file, and the worktrees, branches and per-task notes files a run created and merged; every other intended deletion is recorded for your review
-- **One writer per folder** — executors run one at a time by default; when `/ops:get-to-work` runs them in parallel, each gets its own nested worktree made from the run's branch
+- **One writer per folder** — executors run one at a time by default; when `/ops:get-to-work` runs them in parallel, each gets its own nested worktree made from the run's branch. Parallel planners in `/ops:batch-plan` (at most three) each write only their own plan and notes file, and the session alone writes the follow-up file
 - **Explicit-path commits** — each commit names its paths, so a run never sweeps someone else's half-finished work into its commit
 - **No remote push** — only local branches and commits, except a commit touching only `to-decide/` on the repo's default branch, which is pushed so its items wait for you wherever you open the repo; nothing in it goes out or changes the project's work before you answer. Where your own rules forbid that push, a watched session asks once and an unattended run leaves it local
 - **Goals stay yours** — a run never changes `charter.md`; a goal that looks wrong comes to you as a question
