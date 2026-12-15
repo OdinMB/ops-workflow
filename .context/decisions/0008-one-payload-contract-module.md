@@ -45,7 +45,8 @@ A new one-tap act must declare how `gh` runs it, and a changed folder, file name
 both sides at once; the end-to-end test catches drift that remains. The cost: the hook now depends
 on files in the decide skill's folder, so moving or renaming `skills/decide/scripts/lib/` breaks
 the guard, which then fails closed (`onFailure: block`) and refuses every matched `gh` call until
-fixed; the guard's own test file and the end-to-end test both fail first. The end-to-end test that
+fixed, in every repository with the plugin enabled, not only ops repos (the hook matches any Bash
+command containing `gh`); the guard's own test file and the end-to-end test both fail first. The end-to-end test that
 uses the default folder writes one payload folder under the real system temporary folder and
 removes it. Revisit if the plugin is ever split so that the hook ships without the skill.
 

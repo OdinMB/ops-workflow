@@ -4,7 +4,7 @@
 // only in a watched main session, and only for content decide.mjs act has just written out as an
 // approved payload. Every other command passes untouched. Mechanises ADR-0006's accepted limits;
 // see ADR-0007. The payload contract (folder, file names, acts, freshness) comes from the decide
-// skill's payload.mjs, which decide.mjs writes by (ADR-0008). Zero dependencies; tests in
+// skill's payload.mjs, the module decide.mjs writes payloads by (ADR-0008). Zero dependencies; tests in
 // outbox-guard.test.mjs, and the end-to-end one in decide.test.mjs.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

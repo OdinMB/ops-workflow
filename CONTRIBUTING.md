@@ -13,7 +13,7 @@ To try a change in your own sessions as you make it, point the marketplace at yo
 
 Before you submit:
 
-- **Run the tests** after changing the to-decide script, the outbox guard (`hooks/`) or the channel registry, from the repo's root: `node --test "skills/decide/scripts/*.test.mjs" "hooks/*.test.mjs"`. One of them fails six weeks before the registry's oldest `checked` date would cap its channels at research: re-read those rows' sources and update their dates.
+- **Run the tests** after changing the to-decide script, the outbox guard (`hooks/`) or the channel registry, from the repo's root: `node --test "skills/decide/scripts/*.test.mjs" "hooks/*.test.mjs"`. One of them fails six weeks before the registry's oldest `checked` date would cap its channels at research: re-read those rows' sources and update their dates. Nothing runs the tests on a schedule, so that warning shows only if someone runs them in those six weeks.
 - **No dependencies.** The script and the hook are zero-dependency Node.
 - **Name skills by their namespace.** In agent and skill text, write `ops:<skill>` (`ops:plan`, `ops:execute`); for what the user types, `/ops:<name>`. A bare `/plan` can point at Claude Code's own command.
 - **Check the decision log.** Design decisions are recorded in [`.context/decisions.md`](.context/decisions.md), one file per decision in `.context/decisions/`; a change that goes against one says so and records a new decision.

@@ -52,7 +52,7 @@ export function gateOutbox(item, project, { now, addresses }) {
     if (laneRank(f.lane) > laneRank(ceiling.lane)) {
       const why = ceiling.stale
         ? `its registry row was checked on ${row.checked}, more than ${STALE_DAYS} days ago, so it is capped at research. `
-          + 'The registry ships with the ops plugin: /plugin update brings rows checked again, or redraft the item for the research lane'
+          + 'The registry ships with the ops plugin: /plugin update brings re-checked rows once the maintainer has released them, or redraft the item for the research lane'
         : `the highest lane allowed is ${ceiling.lane} (registry ${row.ceiling}, channels page ${pageRow.lane})`;
       errors.push(`lane ${f.lane} is too high for ${f.channel}: ${why}`);
     }

@@ -186,6 +186,21 @@ describe('common format', () => {
     assert.doesNotMatch(errors, /goal/);
   });
 
+  test('the email and URL checks stay linear on long values that reach them past the parser', () => {
+    // The line cap keeps such values out of a file; this hands them to checkItem directly, so a
+    // return of the backtracking regexes shows here as a timeout.
+    const td = project({ items: { '2026-11-23_x': outbox('2026-11-23_x') } });
+    const item = readItem(join(td, 'items', '2026-11-23_x.md'));
+    const long = 'a'.repeat(80_000);
+    Object.assign(item.fields, { goal: long, blocks: `${long}@`, target: `https://${long} x`, link: `http://${long} x` });
+    const started = Date.now();
+    const errors = checkItem(item).join('\n');
+    assert.ok(Date.now() - started < 1000, `took ${Date.now() - started} ms`);
+    assert.match(errors, /target must be an https URL/);
+    assert.match(errors, /link must be an http or https URL/);
+    assert.doesNotMatch(errors, /email/);
+  });
+
   test('refuses a missing ## What or ## Why', () => {
     assert.match(checked(question('2026-11-23_x', {}, { What: undefined })).join('\n'), /What/);
     assert.match(checked(question('2026-11-23_x', {}, { Why: undefined })).join('\n'), /Why/);
@@ -1003,6 +1018,7 @@ describe('entry point', () => {
       assert.match(r.stdout, /nothing waits for a decision/);
     } finally {
       unlinkSync(link);
+      rmSync(base, { recursive: true, force: true });
     }
   });
 

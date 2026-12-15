@@ -27,7 +27,7 @@ What waits for the user's decision in this project, one file per item. The `ops:
 
 Markdown with a flat frontmatter and sections. The file name's stem is the item's `id`: `YYYY-MM-DD_<slug>`, the slug in `a-z`, `0-9` and `-`, unique across `items/` and `archive/`. For an outbox item it is also the `utm_source` of its link.
 
-**The frontmatter** is one `key: value` per line between `---` lines: no quotes, no lists, nothing that continues on a second line, and no key the item's kind does not have. An empty value is written `key:`. Times are UTC, written `2026-11-23T09:30Z`. No email address anywhere in it.
+**The frontmatter** is one `key: value` per line between `---` lines: no quotes, no lists, nothing that continues on a second line, no line longer than 2000 characters, and no key the item's kind does not have. An empty value is written `key:`. Times are UTC, written `2026-11-23T09:30Z`. No email address anywhere in it.
 
 **Common keys, every kind:**
 

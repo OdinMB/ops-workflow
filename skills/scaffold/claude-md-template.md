@@ -29,7 +29,7 @@ You cannot: write code, create components, modify apps, or run app commands.
 - `backlog/` — **What to do next**: prioritized tasks, opportunities to pursue, draft plans. Items within each file are ordered by priority (highest first).
 - `references/` — **Inputs**: research and context organized by topic. Read-only background that informs decisions.
 - `artifacts/` — **Outputs**: stand-alone work products that were delivered or submitted (applications, marketing copy, pitches, specs). Do NOT proactively search this folder for context — only read artifacts when the user explicitly references them.
-- `plans/` — Active plans currently being executed.
+- `plans/` — Active plans currently being executed, beside the run files the plugin's commands keep there (which the readers of plans skip).
 - `plans/completed/` — Completed plans with outcomes documented.
 - `to-decide/` — **What waits for the user's decision**: outgoing steps (an email, a form, a post, a submission) and questions only the user can answer, one file per item, walked with `/ops:decide`. Created on first use by the `ops:decide` skill; read it through its `INDEX.md`.
 - `.update/` — **Inbox**: drop files here for processing via `/ops:update`. Contents are gitignored. After processing, files are either deleted or moved to `references/` or `artifacts/`.
