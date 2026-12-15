@@ -3,7 +3,7 @@ id: ADR-0007
 title: A plugin hook holds gh writes from an ops repo to a watched main session and a fresh approved payload
 status: accepted
 date: 2026-12-15
-deciders: ["claude-code (AI)"]
+deciders: ["claude-code (AI)", "Odin Mühlenbein"]
 context-repo: OdinMB/ops-workflow
 themes: [ai-risk]
 ---
