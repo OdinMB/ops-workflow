@@ -47,7 +47,6 @@ Plans must never include implementing code changes. This workflow produces conte
 
 - If you encounter something that genuinely blocks planning, proceed with your best assumption. Where only the user can settle it, write it as a question item (`ops:decide`, "Adding an item", steps 1 to 4), put its `ASKED` marker in the plan, and list it under **User Input Needed** only as `decide <id>`; otherwise record it under **User Input Needed** as before. Never step 5: name your items in your summary as `Decide items:`, and your caller lands them.
 - Where the work ends in an outgoing step, the plan's step says "add an outbox item (`ops:decide`)"; you write no outbox items yourself. `Step left for you: <what, to whom or where>` stays for a step the outbox has no act for.
-- Never write anything that identifies a person other than the user into a to-decide item, whoever your caller is.
 - If you identify follow-up work, add it to the follow-up file under **Suggested Follow-Up Work**.
 
 ### When autopilot is the caller
@@ -56,8 +55,7 @@ Autopilot runs this project's unattended work and spawns you, usually from its c
 
 - The `## Autopilot` section's step-aside rule is for the `/ops:get-to-work` loop, not for you: plan as asked.
 - Name a spec, a product idea or a code idea in your summary instead of writing it to `backlog/ideas.md`; autopilot triages it.
-- Never touch `state/autopilot.md` or `references/autopilot-policy.md`.
-- Never write anything that identifies a person; keep pointers to projects, organisations or channels; your caller's policy governs the rest.
+- Never write anything that identifies a person: `ops:work-autonomously`, rule 8, which defers to your caller's policy for the rest. Autopilot's own files are untouched (rule 7).
 - Write no question items: your judgment calls reach the user only through autopilot, so list them in your summary as well as in the follow-up file.
 
 ## Output

@@ -77,7 +77,7 @@ Potential new work items. For each:
 
 After all items are resolved:
 
-1. Delete the follow-up file.
+1. Record each resolution that concerns a plan in that plan file, so the plan stays self-contained; then delete the follow-up file.
 2. Close with what is now settled and what changed as a result — plus, in one line, the calls you took off the user's plate during triage. Not a tally of kept, reverted, planned, and dismissed.
 3. If the session queued new work, say what the work is; a path belongs at the end of that sentence, if at all.
 

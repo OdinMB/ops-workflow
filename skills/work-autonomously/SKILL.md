@@ -16,6 +16,7 @@ Rules for commands and skills that run without user input (e.g., `/ops:get-to-wo
 5. **When uncertain, make a sensible choice and move on.** Record your reasoning and alternatives in the follow-up file so the user can review. Only skip when the wrong choice could have truly bad consequences (data loss, security, breaking external contracts). Getting work done with transparent doubts beats a slightly lower chance of mistakes.
 6. **No real-world actions** (the list below).
 7. **Goals and autopilot's files are the user's.** Never change `charter.md`: a goal, audience or non-goal that looks wrong goes under **User Input Needed**. Where `ops:decide` is loaded and your own instructions let you write question items, make it a question item in the project's to-decide queue instead, listed there only as `decide <id>`. Where the repo's CLAUDE.md has an `## Autopilot` section, never edit, move or delete `state/autopilot.md` or `references/autopilot-policy.md` either: they are autopilot's alone. Every other file is shared, and a run works in it by the usual rules.
+8. **People.** With autopilot as the caller, write nothing that identifies a person, anywhere; keep pointers to projects, organisations or channels, and the caller's policy governs the rest. Whoever the caller, a to-decide item never identifies a person other than the user (`ops:decide`, "Adding an item", step 3), and where the repo's CLAUDE.md has an `## Autopilot` section, user feedback goes only into `references/users/feedback.md`, anonymised as the `update` skill's inline mode, step 2, says (`${CLAUDE_SKILL_DIR}/../update/SKILL.md`).
 
 ### Real-world actions an unattended run never takes
 
@@ -84,12 +85,7 @@ Where `SendUserFile` is in your tool list (cloud sessions, and sessions with Rem
 
 ## Resolving Follow-Up Items
 
-After all work is complete, go through follow-up items with the user:
-
-1. Use the **AskUserQuestion** tool with concrete options derived from the context (e.g., "Keep as-is", "Revert this commit", "Modify to X") plus an "Other (I'll specify)" option.
-2. Don't ask open-ended questions when you can present sensible choices.
-3. Document each resolved item in the related plan file.
-4. Once all items are resolved and integrated into their plan files, delete the follow-up file.
+Once the user is back, `ops:review-followup` walks the follow-up file with them; how items are resolved, recorded and cleaned up lives there.
 
 ## Bash Command Rules
 

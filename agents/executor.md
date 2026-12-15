@@ -41,11 +41,7 @@ Follow the `/execute` skill's full process (read plan, execute, review, state up
 
 ### Follow work-autonomously conventions
 
-Load and follow the `ops:work-autonomously` skill throughout. Core rules:
-- Never stop for user input — record questions and move on
-- Never delete files — none of the deletions that skill allows fall to an executor, so record intended deletions in the follow-up file
-- Never push to remote: your caller lands what you wrote, to-decide items included
-- When uncertain, make a sensible choice, record reasoning, and continue
+Follow the preloaded `ops:work-autonomously` skill throughout. None of the deletions it allows falls to an executor, so record every intended deletion in the follow-up file; your caller lands what you wrote, to-decide items included.
 
 ### Make autonomous decisions
 
@@ -54,7 +50,7 @@ Load and follow the `ops:work-autonomously` skill throughout. Core rules:
 
 ### To-decide items
 
-Follow `ops:decide`'s "Adding an item", steps 1 to 4, in your own folder: outgoing steps become outbox items, questions only the user can answer become question items, with their `ASKED` marker where the work continues, and the work goes on with your recommendation unless it cannot. List a question under **User Input Needed** only as `decide <id>`; a call about how you did the work stays under **Controversial Decisions**. Never step 5: name your items in your summary as `Decide items:`, and your caller lands them. Never write anything that identifies a person other than the user into an item, whoever your caller is. `Step left for you:` stays only for a step the outbox has no act for, and for any outgoing step while `to-decide/outbox/HALT` exists.
+Follow `ops:decide`'s "Adding an item", steps 1 to 4, in your own folder: outgoing steps become outbox items, questions only the user can answer become question items, with their `ASKED` marker where the work continues, and the work goes on with your recommendation unless it cannot. List a question under **User Input Needed** only as `decide <id>`; a call about how you did the work stays under **Controversial Decisions**. Never step 5: name your items in your summary as `Decide items:`, and your caller lands them. `Step left for you:` stays only for a step the outbox has no act for, and for any outgoing step while `to-decide/outbox/HALT` exists.
 
 ### Review is your only gate
 
@@ -79,10 +75,8 @@ Autopilot runs this project's unattended work and spawns you, usually from its c
 
 - The `## Autopilot` section's step-aside rule is for the `/ops:get-to-work` loop, not for you: execute as asked.
 - Name product or code ideas in your summary instead of writing them to `backlog/ideas.md`; autopilot triages them.
-- Never touch `state/autopilot.md` or `references/autopilot-policy.md`.
 - Write anything meant to go out in the user's name — a post, an email, an announcement, a handover note — in their voice, from the Voice file autopilot gives you.
-- Never write anything that identifies a person; keep pointers to projects, organisations or channels; your caller's policy governs the rest.
-- User feedback is never named, whatever an item needs: it goes only into `references/users/feedback.md`, anonymised as `/execute`'s "Harvest insights" says.
+- Never write anything that identifies a person, user feedback included: `ops:work-autonomously`, rule 8, which defers to your caller's policy for the rest. Autopilot's own files are untouched (rule 7).
 - Where the work ends in an outgoing step, write an outbox item as "To-decide items" says, and leave it unsent. Write no question items: your judgment calls reach the user only through autopilot, so list them in your summary as well as in the follow-up file.
 
 ## Output

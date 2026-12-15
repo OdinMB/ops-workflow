@@ -62,6 +62,6 @@ Once all planners have returned, load `ops:decide` with the Skill tool and do it
 
 # Review
 
-Once all plans are written, use the `/ops:review-followup` skill to walk through the follow-up file with the user. After each item is resolved, integrate the decision into the relevant plan file so each plan is self-contained. Then delete the follow-up file.
+Once all plans are written, walk the follow-up file with the user through `/ops:review-followup`, which records each resolution in its plan and then deletes the file.
 
 Then offer to go through what's to decide (`ops:decide`). For each question it answers, apply the answer to its plan and remove the plan's `ASKED` marker, as you integrate follow-up answers.
