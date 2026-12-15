@@ -163,7 +163,7 @@ The marketplace registers as `ops-workflow`, so the plugin's id is `ops@ops-work
 
 All autonomous commands enforce these rules:
 
-- **No real-world actions** — never sends emails, submits forms, posts to social media, or calls external APIs. The one exception is yours: in `/ops:decide`, with you in the session, your approval of an outgoing step's card runs that exact content once, and even then an email is only a link you send and a form is only filled, never submitted
+- **No real-world actions** — never sends emails, submits forms, posts to social media, or calls external APIs. The one exception is yours: in `/ops:decide`, with you in the session, your approval of an outgoing step's card runs that exact content once, and even then an email is only a link you send and a form is only filled, never submitted. A plugin hook enforces the GitHub part: in an ops repo, a `gh` call that opens an issue or pull request or writes through `gh api` is refused in an unattended run (`CLAUDE_UNWATCHED`), in a subagent, and wherever it does not match a payload `/ops:decide` approved in the last hour
 - **Only listed deletions** — processed `.update/` inbox files, a batch's finished direct-tasks file, and the worktrees, branches and per-task notes files a run created and merged; every other intended deletion is recorded for your review
 - **One writer per folder** — executors run one at a time by default; when `/ops:get-to-work` runs them in parallel, each gets its own nested worktree made from the run's branch. Parallel planners in `/ops:batch-plan` (at most three) each write only their own plan and notes file, and the session alone writes the follow-up file
 - **Explicit-path commits** — each commit names its paths, so a run never sweeps someone else's half-finished work into its commit
@@ -237,7 +237,7 @@ In `~/.claude/settings.json`, declare the marketplace under the same name with a
 
 Then run `claude plugin marketplace add /absolute/path/to/ops-workflow` once. The name comes from `.claude-plugin/marketplace.json`, so it must stay `ops-workflow` for the plugin to keep its `ops@ops-workflow` id; installed plugins and every project's `enabledPlugins` entry survive the switch. Don't use `claude plugin marketplace remove` for it: that uninstalls the plugin and strips its `enabledPlugins` entries. `claude plugin list` shows `Read from: <your path>` once it took.
 
-The plugin's one piece of code is the to-decide script, zero-dependency Node; after changing it or its registry, run its tests from the repo's root: `node --test "skills/decide/scripts/*.test.mjs"`.
+The plugin's code is the to-decide script and the outbox guard hook (`hooks/`), both zero-dependency Node; after changing either, or the registry, run their tests from the repo's root: `node --test "skills/decide/scripts/*.test.mjs" "hooks/*.test.mjs"`.
 
 The plugin's design decisions are recorded in [`.context/decisions.md`](.context/decisions.md), one file per decision in `.context/decisions/`.
 

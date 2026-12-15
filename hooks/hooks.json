@@ -1,0 +1,18 @@
+{
+  "description": "Ops outbox guard: in an ops repo, a gh call that writes to GitHub runs only in a watched main session and only for a payload decide.mjs act has just written (ADR-0007).",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(*gh*)",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/outbox-guard.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
