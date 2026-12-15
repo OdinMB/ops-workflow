@@ -7,7 +7,8 @@ This is the `.claude/settings.json` and `.claude/settings.local.json` template f
 ```json
 {
   "permissions": {
-    "allow": []
+    "allow": [],
+    "blockWritesOutsideWorkingDirectories": true
   },
   "enabledPlugins": {
     "ops@ops-workflow": true
@@ -17,6 +18,7 @@ This is the `.claude/settings.json` and `.claude/settings.local.json` template f
 
 - **Enables ops plugin** — the ops plugin is disabled at user level by default, so ops repos must explicitly activate it.
 - The `permissions.allow` array starts empty. The scaffold skill may add entries based on connected codebases or other project needs.
+- **Writes stay in the repo** — `blockWritesOutsideWorkingDirectories` makes the `Write`, `Edit` and `NotebookEdit` tools refuse paths outside the working directories in every permission mode, which enforces the `CLAUDE.md` rule that everything this repo produces stays in it (Claude Code v2.1.314 or later; earlier versions ignore it). It is the documented way to say "outside this folder": `Edit(...)` deny rules are gitignore patterns relative to this folder or the settings file and cannot name everything outside it. It does not limit shell commands, so `decide.mjs` and redirected `gh` output still reach the system's temporary folder. A connected codebase's own `Edit`/`Write` deny rules (the scaffold skill's "Connected Coding Repo") stay, since `/add-dir` could make it a working directory.
 
 ## .claude/settings.local.json (gitignored)
 

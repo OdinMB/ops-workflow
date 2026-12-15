@@ -6,14 +6,11 @@ Project management folder for [PROJECT NAME]. Used for marketing, research, stra
 
 ## Working Directory
 
-All paths in tool calls (Read, Write, Edit, Glob, Grep) must be relative to this directory. Examples:
+In a session started here, give paths in tool calls (Read, Write, Edit, Glob, Grep) relative to this directory, such as `references/marketing/INDEX.md` or the Glob pattern `artifacts/**/*.md`. An agent given a Working folder (a worktree of this repo its caller made) uses absolute paths under that folder instead, as its own instructions say.
 
-- `references/marketing/INDEX.md` (correct)
-- Glob pattern: `artifacts/**/*.md` (correct)
+If the codebase lives in a parent or sibling directory, read it through relative paths (e.g., `../client/`, `../server/`).
 
-If the codebase lives in a parent or sibling directory, use relative paths (e.g., `../client/`, `../server/`) to read files from it.
-
-You MUST NEVER write, edit, or create files outside this PM directory. All outputs belong in this PM folder only.
+Write, edit and create files only inside this directory, or inside the Working folder you were given, apart from a follow-up file your caller named. Everything this repo produces belongs here, and a write elsewhere lands in a repository or folder this project's history does not track. `.claude/settings.json` blocks the file tools' writes outside the working directories as well.
 
 ## Scope — What This Repo Does and Doesn't Do
 

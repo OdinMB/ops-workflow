@@ -109,7 +109,7 @@ Add a section after "Working Directory":
 
 This ops repo is paired with a coding repo at `<relative-path>`. You have **read-only** access to it for context — understanding architecture, reading implementations, checking current state.
 
-**You MUST NEVER write, edit, or create files in the connected codebase.** All outputs belong in this PM folder. If work needs to happen in the code repo, produce a spec or brief in `artifacts/` that the user takes there.
+**Never write, edit or create files in the connected codebase:** its changes belong to its own repository and workflow, and `.claude/settings.local.json` denies those writes too. All outputs belong in this PM folder. If work needs to happen in the code repo, produce a spec or brief in `artifacts/` that the user takes there.
 
 **When to read the codebase:**
 - To ground research or strategy in the actual implementation
