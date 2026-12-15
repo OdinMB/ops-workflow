@@ -1,6 +1,7 @@
 ---
 name: prioritize
 description: Pick the ops tasks genuinely worth doing next (at most 3) from active plans and backlog for autonomous execution, weighing impact, feasibility, and project goals.
+user-invocable: false
 ---
 
 # Ops Prioritize

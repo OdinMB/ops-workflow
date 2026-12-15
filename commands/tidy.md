@@ -1,6 +1,7 @@
 ---
 description: Consistency check for non-code repos with INDEX.md hierarchy. Verifies INDEX.md accuracy, MEMORY.md references, orphaned files, stale dates, and WAITING markers.
 model: sonnet
+disable-model-invocation: true
 allowed-tools: Read, Edit, Write, Glob, Grep, Bash(ls *), Bash(rm *), Bash(mv *)
 ---
 

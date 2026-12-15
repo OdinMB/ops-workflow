@@ -13,5 +13,3 @@ Use the `/plan` skill. It handles research, plan file creation, clarification, a
 ## 2. Execution
 
 Use the `/execute` skill with the approved plan file. It handles execution, review, state updates, insight harvesting, and plan archiving.
-
-Do not skip this step. If the conversation is ending and you haven't done this, do it now.

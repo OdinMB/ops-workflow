@@ -1,6 +1,7 @@
 ---
 name: work-autonomously
-description: Shared rules for unattended execution — only load when explicitly referenced by another command or skill. Never auto-trigger based on user prompts.
+description: Shared rules for unattended ops runs (get-to-work, the batch commands, and the planner, executor and updater agents), loaded where a command or agent names it.
+user-invocable: false
 ---
 
 # Autonomous Conventions

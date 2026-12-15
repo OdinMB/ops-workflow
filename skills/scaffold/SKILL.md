@@ -187,7 +187,7 @@ _None yet._
 
 ## charter.md
 
-**The charter is the one place the project's goals live**, every kind of goal: what the project delivers, and also who should run it, how it is funded, who hears about it. Every finder, `/ops:prioritize` and `/ops:whats-next` measure work against it. It changes only when the user says a goal changed.
+**The charter is the one place the project's goals live**, every kind of goal: what the project delivers, and also who should run it, how it is funded, who hears about it. Every finder, the `ops:prioritize` skill and `/ops:whats-next` measure work against it. It changes only when the user says a goal changed.
 
 Fill in from the interview's charter answers:
 

@@ -1,5 +1,6 @@
 ---
 description: "Run both ops finders in parallel (tasks, opps) and brief you on what they found. Discovery only — no plans, no execution."
+disable-model-invocation: true
 ---
 
 # Find All

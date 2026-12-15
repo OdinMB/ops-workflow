@@ -1,6 +1,6 @@
 ---
 name: find-tasks
-description: Scan an ops repo's goals, state, and backlog to surface new work items and add them to the backlog. Load when deciding what the project should work on next.
+description: Scan an ops repo's goals, state, and backlog to surface new work items and add them to the backlog. Use when asked to find new tasks or gaps for an ops project; for ranking the work already known, /ops:whats-next.
 ---
 
 # Ops Find Tasks
