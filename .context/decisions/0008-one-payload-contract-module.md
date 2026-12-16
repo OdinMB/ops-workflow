@@ -3,7 +3,7 @@ id: ADR-0008
 title: The approved-payload contract lives in one module that decide.mjs and the outbox guard both import
 status: accepted
 date: 2026-12-16
-deciders: ["claude-code (AI)"]
+deciders: ["claude-code (AI)", "Odin Mühlenbein"]
 context-repo: OdinMB/ops-workflow
 themes: [ai-risk]
 ---
