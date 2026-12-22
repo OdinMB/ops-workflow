@@ -2,7 +2,6 @@
 name: executor
 description: Executes an approved ops plan autonomously — research, write, review, persist insights. Returns artifacts and summary.
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
-effort: xhigh
 skills:
   - ops:execute
   - ops:work-autonomously

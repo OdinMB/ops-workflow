@@ -3,7 +3,6 @@ name: task-finder
 description: Scan an ops project across 7 lenses (goal gaps, stale state, research, content, follow-through, hygiene, directions). Updates backlog.
 tools: Read, Glob, Grep, Write, Edit
 model: sonnet
-effort: high
 skills:
   - ops:find-tasks
 ---
@@ -77,6 +76,7 @@ Items by lens: <e.g., "2 goal gaps, 1 stale state, 3 follow-through">
 Completed items cleaned: <N, or "none">
 Lenses 1-6 new feasible items: <N>
 Follow-up items recorded: <N, or "none">
+Not checked: <lenses or files skipped or unreadable, and anything assumed; or "nothing">
 ```
 
 Do not return full backlog contents — just this summary.

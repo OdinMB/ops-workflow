@@ -68,6 +68,7 @@ Knowledge base updates:
   - artifacts/ files created: <list, or "none">
 MEMORY.md updated: <yes | no>
 Issues recorded: <number of items added to follow-up file, or "none">
+Not done: <files or parts of files not read or not integrated, failed steps, and anything assumed; or "nothing">
 ```
 
 If `.update/` was empty, return: `No files in .update/ to process.`
